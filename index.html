@@ -41,15 +41,15 @@
       </div>
       <div>
         <label>Наживка</label>
-        <select id="selBait" onchange="renderCalc()">
+         <select id="selBait" onchange="renderCalc()">
           <option value="Любое">🎣 Любая наживка</option>
           <option value="Магнит" selected>🧲 Магнит</option>
           <option value="Лунная приманка">🌙 Лунная приманка</option>
           <option value="Криль">🦐 Криль</option>
-          <option value="Блесна">🪝 Блесна</option>
-          <option value="Креветка">🍤 Креветка</option>
-          <option value="Червь">🪱 Червь</option>
-          <option value="Мотыль">🦟 Мотыль</option>
+          <option value="Блесна">⚡ Блесна</option> <!-- Заменили сломанный крючок на молнию -->
+          <option value="Креветка">🍤 Креветка</option> <!-- Или 🦐, но пусть будет вареная для разнообразия -->
+          <option value="Червь">🐛 Червь</option> <!-- Заменили сломанного червя на гусеницу -->
+          <option value="Мотыль">🦋 Мотыль</option> <!-- Заменили комара на бабочку (тоже летает) -->
           <option value="Хлеб">🍞 Хлеб</option>
           <option value="Корм для рыбок">🥫 Корм для рыбок</option>
           <option value="Перламутровая">✨ Перламутровая</option>
@@ -58,7 +58,7 @@
       </div>
       <div>
         <label>Прикормка</label>
-        <select id="selChum" onchange="renderCalc()">
+         <select id="selChum" onchange="renderCalc()">
           <option value="Любая" selected>📊 Все прикормки</option>
           <option value="Крупная">🥩 Крупная</option>
           <option value="Пахучая">🧪 Пахучая</option>
@@ -157,6 +157,22 @@ let logs = [];
 function thumbHtml(name) {
   return `<div class="fish-thumb"><span>🐟</span><img src="img/${encodeURIComponent(name)}.webp" onload="this.previousElementSibling.remove()" onerror="this.remove()"></div>`;
 }
+function getPctClass(percent, maxPercent) {
+  if (maxPercent <= 0) return 'pct-very-low';
+  const ratio = percent / maxPercent;
+  if (ratio >= 0.6) return 'pct-high';
+  if (ratio >= 0.3) return 'pct-medium';
+  if (ratio >= 0.15) return 'pct-low';
+  return 'pct-very-low';
+}
+
+// === Предупреждение при малой выборке ===
+function getWarningBadge(totalCasts) {
+  if (totalCasts < 20) {
+    return ' <span class="warning-badge">⚠️ Мало данных</span>';
+  }
+  return '';
+}
 function setTab(id) {
   ['Calc','Rev','Dex'].forEach(k => {
     document.getElementById('t'+k).classList.toggle('active', k.toLowerCase() === id);
@@ -231,13 +247,16 @@ function renderCalc() {
     <div class="stat-pill">🐟 Видов: <b>${Object.keys(cnt).length}</b></div>
   `;
 
-  const srt = Object.entries(cnt).sort((a, b) => b[1] - a[1]);
+ const srt = Object.entries(cnt).sort((a, b) => b[1] - a[1]);
   const mx = srt[0][1];
+  const maxPct = parseFloat((mx / f.length * 100).toFixed(1));
+  const warning = getWarningBadge(f.length);
 
   rEl.innerHTML = srt.map(([nm, n]) => {
     const pct = (n / f.length * 100).toFixed(1);
     const rar = RMAP[nm.toLowerCase()] || "Обычная";
     const w = Math.round(n / mx * 100);
+    const pctClass = getPctClass(parseFloat(pct), maxPct);
     return `
       <div class="drop-row">
         <div class="drop-info">
@@ -245,7 +264,7 @@ function renderCalc() {
           <b>${nm}</b>
         </div>
         <div class="bar-wrap"><div class="bar-fill fill-${rar}" style="width:${w}%"></div></div>
-        <div class="r-${rar}">${pct}% (${n})</div>
+        <div class="r-${rar}">${pct}% (${n})${warning}</div>
       </div>`;
   }).join('');
 }
@@ -283,19 +302,20 @@ function renderRev() {
   const rowsEl = document.getElementById('revRows');
   const totalCaught = logs.filter(r => r.u.toLowerCase() === item.name.toLowerCase()).length;
 
+  // Карточка рыбы (компактная)
   cardEl.innerHTML = `
-    <div class="card rev-card">
-      <div class="card-header">
+    <div class="rev-fish-card">
+      <div class="rev-fish-left">
         ${thumbHtml(item.name)}
-        <div class="rev-inner">
-          <div class="rev-title-row">
-            <b class="rev-title r-${item.rar}">${item.name}</b>
+        <div class="rev-fish-info">
+          <div class="rev-fish-title">
+            <b class="r-${item.rar}">${item.name}</b>
             <span class="badge bg-${item.rar}">${item.rar}</span>
           </div>
-          <div class="rev-meta">
-            <span>🕒 Время: <b>${item.time}</b></span>
-            <span>🪝 Наживка: <b>${item.bait}</b></span>
-            <span>📊 Поймано: <b>${totalCaught} раз</b></span>
+          <div class="rev-fish-meta">
+            <span>🕒 <b>${item.time}</b></span>
+            <span>🎣 <b>${item.bait}</b></span>
+            <span>📊 <b>${totalCaught} раз</b></span>
           </div>
         </div>
       </div>
@@ -303,6 +323,7 @@ function renderRev() {
 
   if (!logs.length) { rowsEl.innerHTML = `<div class="stat-pill">Данные ещё не загружены</div>`; return; }
 
+  // Группировка по комбинациям
   const grp = {};
   logs.forEach(r => {
     const k = `${r.t} + ${r.b} (${r.c})`;
@@ -310,19 +331,68 @@ function renderRev() {
     grp[k].total++;
     if (r.u.toLowerCase() === item.name.toLowerCase()) grp[k].hit++;
   });
-  const ranked = Object.entries(grp).filter(([, v]) => v.hit > 0)
+  
+  const ranked = Object.entries(grp)
+    .filter(([, v]) => v.hit > 0)
     .map(([k, v]) => ({ k, hit: v.hit, total: v.total, rate: v.hit / v.total }))
     .sort((a, b) => b.rate - a.rate || b.hit - a.hit);
 
   if (!ranked.length) { rowsEl.innerHTML = `<div class="stat-pill">В загруженных логах этот вид пока не попадался</div>`; return; }
 
-  const mx = ranked[0].rate;
-  rowsEl.innerHTML = ranked.map(x => `
-    <div class="drop-row">
-      <div class="drop-info"><b>${x.k}</b></div>
-      <div class="bar-wrap"><div class="bar-fill fill-${item.rar}" style="width:${Math.round(x.rate / mx * 100)}%"></div></div>
-      <div class="r-${item.rar}">${(x.rate * 100).toFixed(1)}% (${x.hit}/${x.total})</div>
-    </div>`).join('');
+  const maxRate = ranked[0].rate;
+  
+  // Топ-3 с медалями
+  const top3 = ranked.slice(0, 3);
+  const rest = ranked.slice(3);
+  
+const medals = ['1', '2', '3'];
+const medalClasses = ['medal-1', 'medal-2', 'medal-3'];
+const pctClasses = ['pct-gold', 'pct-silver', 'pct-bronze'];
+
+let html = '';
+
+// Топ-3
+if (top3.length > 0) {
+  html += '<div class="rev-top-section">';
+  top3.forEach((x, idx) => {
+    const pct = (x.rate * 100).toFixed(1);
+    const w = Math.round(x.rate / maxRate * 100);
+    const warning = x.total < 20 ? ' <span class="warning-badge">⚠️</span>' : '';
+    html += `
+      <div class="drop-row rev-combo-row">
+        <div class="drop-info">
+          <span class="medal ${medalClasses[idx]}">${medals[idx]}</span>
+          <b>${x.k}</b>
+        </div>
+        <div class="bar-wrap"><div class="bar-fill fill-${item.rar}" style="width:${w}%"></div></div>
+        <div class="rev-pct ${pctClasses[idx]}"><b>${pct}%</b> (${x.hit}/${x.total})</div>
+        ${warning}
+      </div>`;
+  });
+  html += '</div>';
+}
+  
+  // Остальные
+  if (rest.length > 0) {
+    html += '<div class="rev-rest-section">';
+    rest.forEach(x => {
+      const pct = (x.rate * 100).toFixed(1);
+      const w = Math.round(x.rate / maxRate * 100);
+      const warning = x.total < 20 ? ' <span class="warning-badge">⚠️</span>' : '';
+      html += `
+        <div class="drop-row rev-combo-row">
+          <div class="drop-info">
+            <b>${x.k}</b>
+          </div>
+          <div class="bar-wrap"><div class="bar-fill fill-${item.rar}" style="width:${w}%"></div></div>
+          <div class="r-${item.rar} rev-pct"><b>${pct}%</b> (${x.hit}/${x.total})</div>
+          ${warning}
+        </div>`;
+    });
+    html += '</div>';
+  }
+  
+  rowsEl.innerHTML = html;
 }
 
 function renderDex() {
@@ -336,21 +406,50 @@ function renderDex() {
     if (!grp[k]) grp[k] = { total: 0, hits: {} };
     grp[k].total++; grp[k].hits[u] = (grp[k].hits[u] || 0) + 1;
   });
-  document.getElementById('dexGrid').innerHTML = DB
+ document.getElementById('dexGrid').innerHTML = DB
     .filter(i => i.name.toLowerCase().includes(q) && (rf === "Все" || i.rar === rf))
     .map(i => {
       const u = i.name.toLowerCase();
-      let bk = "Загрузи данные", br = 0;
+      
+      // Собираем все комбинации для этой рыбы
+      const combos = [];
       if (logs.length) {
-        bk = "Не поймано в логах";
         for (const [k, v] of Object.entries(grp)) {
           const hit = v.hits[u] || 0;
-          if (hit > 0 && (hit / v.total) > br) {
-            br = hit / v.total;
-            bk = `${k} — <b>${(br * 100).toFixed(1)}%</b> (${hit}/${v.total})`;
+          if (hit > 0) {
+            const rate = hit / v.total;
+            combos.push({ k, hit, total: v.total, rate });
           }
         }
+        combos.sort((a, b) => b.rate - a.rate);
       }
+      
+      const top3 = combos.slice(0, 3);
+      const maxRate = top3.length > 0 ? top3[0].rate : 0;
+      
+      // Формируем HTML для топ-3
+      let comboHtml = '';
+      if (top3.length === 0) {
+        comboHtml = '<div class="no-combo">Не поймано в логах</div>';
+      } else {
+              const medals = ['1', '2', '3'];
+      const medalClasses = ['medal-1', 'medal-2', 'medal-3'];
+      const pctClasses = ['pct-gold', 'pct-silver', 'pct-bronze'];
+      
+      comboHtml = top3.map((c, idx) => {
+        const pct = (c.rate * 100).toFixed(1);
+        const warning = c.total < 20 ? ' <span class="warning-badge">⚠️</span>' : '';
+        return `
+          <div class="combo-row">
+            <span class="medal ${medalClasses[idx]}">${medals[idx]}</span>
+            <span class="combo-name">${c.k}</span>
+            <span class="combo-pct ${pctClasses[idx]}"><b>${pct}%</b> (${c.hit}/${c.total})</span>
+            ${warning}
+          </div>
+        `;
+      }).join('');
+      }
+      
       return `
         <div class="card">
           <div>
@@ -362,12 +461,15 @@ function renderDex() {
               </div>
             </div>
             <div class="dex-meta">
-              <div>🕒 <b>Время:</b> ${i.time}</div>
-              <div>🪝 <b>Наживка:</b> ${i.bait}</div>
-              <div>📊 <b>Поймано:</b> ${tot[u] || 0} раз</div>
+              <div>⏰ <b>Время:</b> ${i.time}</div>
+              <div>🎣 <b>Наживка:</b> ${i.bait}</div>
+              <div>🐟 <b>Поймано:</b> ${tot[u] || 0} раз</div>
             </div>
           </div>
-          <div class="best-combo">🔥 <b>Топ:</b> ${bk}</div>
+          <div class="top-combos">
+            <div class="top-title">🔥 Топ комбинации:</div>
+            ${comboHtml}
+          </div>
         </div>`;
     }).join('');
 }
