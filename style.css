@@ -1224,6 +1224,12 @@ select option {
   position: relative;
   width: 100%;
   user-select: none;
+  z-index: 1; /* Базовый слой */
+}
+
+/* Когда список открыт — поднимаем его над всеми остальными блоками */
+.custom-select.open {
+  z-index: 100; 
 }
 
 .select-trigger {
@@ -1272,19 +1278,15 @@ select option {
   top: calc(100% + 6px);
   left: 0;
   right: 0;
-  background: #14141f;
+  background: #14141f; /* Непрозрачный фон, чтобы текст снизу не просвечивал */
   border: 1px solid var(--border-glass);
   border-radius: var(--radius-input);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
-  z-index: 100;
-  max-height: 250px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8); /* Усилил тень */
+  z-index: 101;
+  max-height: 220px; /* Чуть уменьшил, чтобы на мобилках не на весь экран */
   overflow-y: auto;
-  opacity: 0;
-  visibility: hidden;
-  transform: translateY(-10px);
-  transition: all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* ... остальное без изменений ... */
 }
-
 .select-options.show {
   opacity: 1;
   visibility: visible;
