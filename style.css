@@ -1273,8 +1273,7 @@ select option {
   border-color: var(--neon-purple);
   box-shadow: 0 0 0 3px var(--accent-soft), 0 0 24px rgba(180, 77, 255, 0.3);
 }
-
-select-options {
+.select-options {
   position: absolute;
   top: calc(100% + 6px);
   left: 0;
@@ -1287,18 +1286,14 @@ select-options {
   max-height: 220px;
   overflow-y: auto;
   
-  /* ВОТ ЭТИХ СТРОК НЕ ХВАТАЛО: */
-  opacity: 0;
-  visibility: hidden;
-  transform: translateY(-10px);
-  transition: all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* Жестко скрываем */
+  display: none; 
 }
 
-/* А этот класс (show) их перебивает, когда нужно показать список */
+/* Показываем, когда есть класс show */
 .select-options.show {
-  opacity: 1;
-  visibility: visible;
-  transform: translateY(0);
+  display: block;
+  animation: fadeUp 0.2s ease; /* Плавное появление */
 }
 /* Кастомный скроллбар только для выпадающего списка */
 .select-options::-webkit-scrollbar {
