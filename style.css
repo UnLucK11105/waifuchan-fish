@@ -1290,7 +1290,22 @@ select option {
   visibility: visible;
   transform: translateY(0);
 }
-
+/* Кастомный скроллбар только для выпадающего списка */
+.select-options::-webkit-scrollbar {
+  width: 6px; /* Делаем тонким */
+}
+.select-options::-webkit-scrollbar-track {
+  background: transparent;
+  margin: 8px 0; /* Отступы сверху и снизу */
+}
+.select-options::-webkit-scrollbar-thumb {
+  background: rgba(180, 77, 255, 0.4); /* Полупрозрачный фиолетовый */
+  border-radius: 99px;
+  border: none; /* Убираем рамку */
+}
+.select-options::-webkit-scrollbar-thumb:hover {
+  background: rgba(180, 77, 255, 0.8);
+}
 .option {
   padding: 8px 18px;
   display: flex;
