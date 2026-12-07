@@ -42,34 +42,53 @@
           <option value="Ночь" selected>🌙 Ночь</option>
         </select>
       </div>
+            <!-- Блок НАЖИВКА -->
       <div>
         <label>Наживка</label>
-         <select id="selBait" onchange="renderCalc()">
-          <option value="Любое">🎣 Любая наживка</option>
-          <option value="Магнит" selected>🧲 Магнит</option>
-          <option value="Лунная приманка">🌙 Лунная приманка</option>
-          <option value="Криль">🦐 Криль</option>
-          <option value="Блесна">⚡ Блесна</option> <!-- Заменили сломанный крючок на молнию -->
-          <option value="Креветка">🍤 Креветка</option> <!-- Или 🦐, но пусть будет вареная для разнообразия -->
-          <option value="Червь">🐛 Червь</option> <!-- Заменили сломанного червя на гусеницу -->
-          <option value="Мотыль">🦋 Мотыль</option> <!-- Заменили комара на бабочку (тоже летает) -->
-          <option value="Хлеб">🍞 Хлеб</option>
-          <option value="Корм для рыбок">🥫 Корм для рыбок</option>
-          <option value="Перламутровая">✨ Перламутровая</option>
-          <option value="Светлячок">💡 Светлячок</option>
-        </select>
+        <input type="hidden" id="selBait" value="Любое">
+        
+        <div class="custom-select" data-target="selBait">
+          <div class="select-trigger">
+            <span class="trigger-content">🎣 Любая наживка</span>
+          </div>
+          <div class="select-options">
+            <div class="option" data-value="Любое" data-selected="true"><span>🎣 Любая наживка</span></div>
+            <div class="option" data-value="Магнит"><img src="img/1f9f2.png" onerror="this.style.display='none'"> <span>Магнит</span></div>
+            <div class="option" data-value="Лунная приманка"><img src="img/1f319.png" onerror="this.style.display='none'"> <span>Лунная приманка</span></div>
+            <div class="option" data-value="Криль"><img src="img/1f30a.png" onerror="this.style.display='none'"> <span>Криль</span></div>
+            <div class="option" data-value="Блесна"><img src="img/1f944.png" onerror="this.style.display='none'"> <span>Блесна</span></div>
+            <div class="option" data-value="Креветка"><img src="img/1f990.png" onerror="this.style.display='none'"> <span>Креветка</span></div>
+            <div class="option" data-value="Червь"><img src="img/1fab1.png" onerror="this.style.display='none'"> <span>Червь</span></div>
+            <div class="option" data-value="Мотыль"><img src="img/1f41b.png" onerror="this.style.display='none'"> <span>Мотыль</span></div>
+            <div class="option" data-value="Хлеб"><img src="img/1f35e.png" onerror="this.style.display='none'"> <span>Хлеб</span></div>
+            <div class="option" data-value="Корм для рыбок"><img src="img/1f963.png" onerror="this.style.display='none'"> <span>Корм для рыбок</span></div>
+            <div class="option" data-value="Перламутровая"><img src="img/1fae7.png" onerror="this.style.display='none'"> <span>Перламутровая</span></div>
+            <div class="option" data-value="Светлячок"><img src="img/2728.png" onerror="this.style.display='none'"> <span>Светлячок</span></div>
+            <div class="option" data-value="Кукуруза"><img src="img/1f33d.png" onerror="this.style.display='none'"> <span>Кукуруза</span></div>
+            <div class="option" data-value="Живец"><img src="img/1f420.png" onerror="this.style.display='none'"> <span>Живец</span></div>
+          </div>
+        </div>
       </div>
+
+      <!-- Блок ПРИКОРМКА -->
       <div>
         <label>Прикормка</label>
-         <select id="selChum" onchange="renderCalc()">
-          <option value="Любая" selected>📊 Все прикормки</option>
-          <option value="Крупная">🥩 Крупная</option>
-          <option value="Пахучая">🧪 Пахучая</option>
-          <option value="Хлебная">🌾 Хлебная</option>
-          <option value="Без">🚫 Без прикормки</option>
-        </select>
+        <input type="hidden" id="selChum" value="Любая">
+        
+        <div class="custom-select" data-target="selChum">
+          <div class="select-trigger">
+            <span class="trigger-content">📊 Все прикормки</span>
+          </div>
+          <div class="select-options">
+            <div class="option" data-value="Любая" data-selected="true"><span>📊 Все прикормки</span></div>
+            <div class="option" data-value="Крупная"><img src="img/1f33d.png" onerror="this.style.display='none'"> <span>Крупная</span></div>
+            <div class="option" data-value="Пахучая"><img src="img/1fad9.png" onerror="this.style.display='none'"> <span>Пахучая</span></div>
+            <div class="option" data-value="Хлебная"><img src="img/1f963.png" onerror="this.style.display='none'"> <span>Хлебная</span></div>
+            <div class="option" data-value="Корм для рыбок"><img src="img/1f420.png" onerror="this.style.display='none'"> <span>Корм для рыбок</span></div>
+            <div class="option" data-value="Без"><span>🚫 Без прикормки</span></div>
+          </div>
+        </div>
       </div>
-    </div>
     <div id="hintBox" class="alert-box" style="display:none"></div>
     <div id="calcPills" class="stats-bar"></div>
     <div id="calcRows" class="drop-list"></div>
