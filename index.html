@@ -28,6 +28,9 @@
 
   <!-- ВКЛАДКА 1 -->
   <div id="pCalc" class="panel active">
+        <div class="disclaimer">
+      ⚠️ <b>Примечание:</b> Проценты - это средние показатели. При определенной погоде, времени года или ивентах шансы могут немного скакать. Комбинации с выборкой менее 20 забросов отмечены значком ⚠️.
+    </div>
     <div class="controls">
       <div>
         <label>Время суток</label>
@@ -261,7 +264,7 @@ function renderCalc() {
       <div class="drop-row">
         <div class="drop-info">
           <span class="badge bg-${rar}">${rar}</span>
-          <b>${nm}</b>
+          <b class="fish-link" data-name="${nm}" onclick="goToFish(this.dataset.name)" title="Показать где ловить">${nm} ↗</b>
         </div>
         <div class="bar-wrap"><div class="bar-fill fill-${rar}" style="width:${w}%"></div></div>
         <div class="r-${rar}">${pct}% (${n})${warning}</div>
@@ -573,6 +576,17 @@ document.getElementById('selFish').innerHTML = DB
   renderCalc(); renderRev(); renderDex();
   setInterval(loadFromGoogleSheets, 600_000);
 })();
+  function goToFish(fishName) {
+  // Очищаем поиск, чтобы сбросить фильтры
+  document.getElementById('fishSearch').value = '';
+  filterFishOptions(); 
+  // Выбираем нужную рыбу в селекте
+  document.getElementById('selFish').value = fishName;
+  // Переключаем вкладку на "Где ловить"
+  setTab('rev');
+  // Принудительно перерисовываем
+  renderRev();
+}
   const EMOJI_MAP = {
   "Лягушка": "🐸", "Иглобрюх": "🐡", "Креветка": "🦐", "Черепаха": "🐢",
   "Тропик": "🐠", "Лобстер": "🦞", "Краб": "🦀", "Речной дракон": "🐉",
