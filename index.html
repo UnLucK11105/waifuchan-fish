@@ -607,7 +607,7 @@ function goToFish(fishName) {
   // Плавно скроллим наверх, чтобы сразу увидеть карточку
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
-// === Логика кастомных селектов (АБСОЛЮТНО НАДЕЖНАЯ) ===
+// === Логика кастомных селектов (СУПЕР-НАДЕЖНАЯ) ===
 
 // Функция принудительного закрытия всех списков
 function closeAllSelects() {
@@ -618,54 +618,46 @@ function closeAllSelects() {
   });
 }
 
-document.querySelectorAll('.custom-select').forEach(select => {
-  const trigger = select.querySelector('.select-trigger');
-  const options = select.querySelector('.select-options');
-  const hiddenInput = document.getElementById(select.dataset.target);
+// ЕДИНСТВЕННЫЙ слушатель кликов на весь документ
+document.addEventListener('click', function(e) {
+  // Ищем, куда именно пришелся клик
+  const trigger = e.target.closest('.select-trigger');
+  const option = e.target.closest('.option');
 
-  // Клик по самому окошку (триггеру)
-  trigger.addEventListener('click', (e) => {
-    e.stopPropagation(); // Останавливаем всплытие, чтобы глобальный клик не закрыл его сразу же
+  // 1. Если кликнули по самому окошку (триггеру)
+  if (trigger) {
+    const parentSelect = trigger.closest('.custom-select');
+    const isOpen = parentSelect.classList.contains('open');
     
-    const isOpen = select.classList.contains('open');
-    closeAllSelects(); // Сначала принудительно закрываем ВСЁ
+    // Сначала принудительно закрываем ВСЁ
+    closeAllSelects();
     
-    // Если он был закрыт — открываем
+    // Если текущий был закрыт — открываем его
     if (!isOpen) {
-      select.classList.add('open');
-      options.classList.add('show');
+      parentSelect.classList.add('open');
+      parentSelect.querySelector('.select-options').classList.add('show');
     }
-  });
-
-  // Клик по конкретному пункту
-  options.querySelectorAll('.option').forEach(opt => {
-    opt.addEventListener('click', (e) => {
-      e.stopPropagation(); // Останавливаем всплытие
-      
-      // Меняем текст и значение
-      trigger.innerHTML = `<span class="trigger-content">${opt.innerHTML}</span>`;
-      hiddenInput.value = opt.dataset.value;
-      
-      closeAllSelects(); // Закрываем всё
-      renderCalc(); // Пересчитываем данные
-    });
-  });
-});
-
-// Глобальный клик (закрывает всё, если кликнули мимо)
-document.addEventListener('click', (e) => {
-  // Если клик был НЕ внутри кастомного селекта
-  if (!e.target.closest('.custom-select')) {
-    closeAllSelects();
+    return; // Выходим, чтобы не сработали другие проверки
   }
-});
 
-// Дополнительный фикс для мобилок (на случай, если клик не срабатывает)
-document.addEventListener('touchstart', (e) => {
-  if (!e.target.closest('.custom-select')) {
-    closeAllSelects();
+  // 2. Если кликнули по конкретному пункту из списка
+  if (option) {
+    const parentSelect = option.closest('.custom-select');
+    const hiddenInput = document.getElementById(parentSelect.dataset.target);
+    const triggerContent = parentSelect.querySelector('.select-trigger');
+    
+    // Меняем текст в окошке и скрытое значение для фильтра
+    triggerContent.innerHTML = `<span class="trigger-content">${option.innerHTML}</span>`;
+    hiddenInput.value = option.dataset.value;
+    
+    closeAllSelects(); // Закрываем
+    renderCalc();      // Пересчитываем данные
+    return;
   }
-}, { passive: true });
+
+  // 3. Если кликнули куда угодно мимо (на фон, на другие кнопки)
+  closeAllSelects();
+});
   const EMOJI_MAP = {
   "Лягушка": "🐸", "Иглобрюх": "🐡", "Креветка": "🦐", "Черепаха": "🐢",
   "Тропик": "🐠", "Лобстер": "🦞", "Краб": "🦀", "Речной дракон": "🐉",
