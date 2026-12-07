@@ -1209,12 +1209,11 @@ select option {
 .fish-link {
   cursor: pointer;
   text-decoration: underline;
-  text-decoration-color: rgba(180, 77, 255, 0.4);
-  text-underline-offset: 4px;
+  text-decoration-color: rgba(180, 77, 255, 0.3);
+  text-underline-offset: 3px;
   transition: color 0.2s, text-decoration-color 0.2s;
-  display: inline-block; /* Чтобы стрелочка не отрывалась */
 }
 .fish-link:hover {
-  color: var(--neon-purple);
+  color: var(--neon-purple) !important; /* !important нужен, чтобы перебить цвет редкости при наведении */
   text-decoration-color: var(--neon-purple);
 }
