@@ -1274,20 +1274,27 @@ select option {
   box-shadow: 0 0 0 3px var(--accent-soft), 0 0 24px rgba(180, 77, 255, 0.3);
 }
 
-.select-options {
+select-options {
   position: absolute;
   top: calc(100% + 6px);
   left: 0;
   right: 0;
-  background: #14141f; /* Непрозрачный фон, чтобы текст снизу не просвечивал */
+  background: #14141f;
   border: 1px solid var(--border-glass);
   border-radius: var(--radius-input);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8); /* Усилил тень */
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
   z-index: 101;
-  max-height: 220px; /* Чуть уменьшил, чтобы на мобилках не на весь экран */
+  max-height: 220px;
   overflow-y: auto;
-  /* ... остальное без изменений ... */
+  
+  /* ВОТ ЭТИХ СТРОК НЕ ХВАТАЛО: */
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-10px);
+  transition: all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
+
+/* А этот класс (show) их перебивает, когда нужно показать список */
 .select-options.show {
   opacity: 1;
   visibility: visible;
