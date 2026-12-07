@@ -607,23 +607,28 @@ function goToFish(fishName) {
   // Плавно скроллим наверх, чтобы сразу увидеть карточку
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
-  // === Логика кастомных селектов ===
+// === Логика кастомных селектов (ИСПРАВЛЕННАЯ) ===
 document.querySelectorAll('.custom-select').forEach(select => {
   const trigger = select.querySelector('.select-trigger');
   const options = select.querySelector('.select-options');
   const hiddenInput = document.getElementById(select.dataset.target);
 
-  // Открытие/закрытие
-  trigger.addEventListener('click', (e) => {
-    e.stopPropagation();
-    document.querySelectorAll('.select-options').forEach(el => {
-      if (el !== options) {
-        el.classList.remove('show');
-        el.closest('.custom-select').classList.remove('open');
-      }
-    });
-    options.classList.toggle('show');
-    select.classList.toggle('open');
+  // Открытие/закрытие по клику на триггер
+  trigger.addEventListener('click', () => {
+    // Если этот список уже открыт — закрываем его
+    if (select.classList.contains('open')) {
+      select.classList.remove('open');
+      options.classList.remove('show');
+    } else {
+      // Закрываем все остальные списки
+      document.querySelectorAll('.custom-select').forEach(s => {
+        s.classList.remove('open');
+        s.querySelector('.select-options').classList.remove('show');
+      });
+      // Открываем текущий
+      select.classList.add('open');
+      options.classList.add('show');
+    }
   });
 
   // Выбор опции
@@ -631,19 +636,22 @@ document.querySelectorAll('.custom-select').forEach(select => {
     opt.addEventListener('click', () => {
       trigger.innerHTML = `<span class="trigger-content">${opt.innerHTML}</span>`;
       hiddenInput.value = opt.dataset.value;
-      options.classList.remove('show');
       select.classList.remove('open');
+      options.classList.remove('show');
       renderCalc(); // Пересчет данных
     });
   });
 });
 
-// Закрытие при клике мимо
-document.addEventListener('click', () => {
-  document.querySelectorAll('.select-options').forEach(el => {
-    el.classList.remove('show');
-    el.closest('.custom-select').classList.remove('open');
-  });
+// Глобальное закрытие при клике мимо (работает на всех устройствах)
+document.addEventListener('click', (e) => {
+  // Если клик был вне выпадающего списка
+  if (!e.target.closest('.custom-select')) {
+    document.querySelectorAll('.custom-select').forEach(select => {
+      select.classList.remove('open');
+      select.querySelector('.select-options').classList.remove('show');
+    });
+  }
 });
   const EMOJI_MAP = {
   "Лягушка": "🐸", "Иглобрюх": "🐡", "Креветка": "🦐", "Черепаха": "🐢",
