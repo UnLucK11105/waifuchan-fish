@@ -607,55 +607,44 @@ function goToFish(fishName) {
   // Плавно скроллим наверх, чтобы сразу увидеть карточку
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
-// === Логика кастомных селектов (СУПЕР-НАДЕЖНАЯ) ===
-
-// Функция принудительного закрытия всех списков
+// === Логика кастомных селектов (ФИНАЛЬНАЯ) ===
 function closeAllSelects() {
-  document.querySelectorAll('.custom-select').forEach(s => {
-    s.classList.remove('open');
-    const opts = s.querySelector('.select-options');
-    if (opts) opts.classList.remove('show');
-  });
+  document.querySelectorAll('.select-options').forEach(el => el.classList.remove('show'));
 }
 
-// ЕДИНСТВЕННЫЙ слушатель кликов на весь документ
 document.addEventListener('click', function(e) {
-  // Ищем, куда именно пришелся клик
   const trigger = e.target.closest('.select-trigger');
   const option = e.target.closest('.option');
 
-  // 1. Если кликнули по самому окошку (триггеру)
+  // 1. Клик по окошку
   if (trigger) {
-    const parentSelect = trigger.closest('.custom-select');
-    const isOpen = parentSelect.classList.contains('open');
+    const parent = trigger.closest('.custom-select');
+    const options = parent.querySelector('.select-options');
+    const isOpen = options.classList.contains('show');
     
-    // Сначала принудительно закрываем ВСЁ
-    closeAllSelects();
+    closeAllSelects(); // Закрываем всё
     
-    // Если текущий был закрыт — открываем его
     if (!isOpen) {
-      parentSelect.classList.add('open');
-      parentSelect.querySelector('.select-options').classList.add('show');
+      options.classList.add('show'); // Открываем текущее
     }
-    return; // Выходим, чтобы не сработали другие проверки
-  }
-
-  // 2. Если кликнули по конкретному пункту из списка
-  if (option) {
-    const parentSelect = option.closest('.custom-select');
-    const hiddenInput = document.getElementById(parentSelect.dataset.target);
-    const triggerContent = parentSelect.querySelector('.select-trigger');
-    
-    // Меняем текст в окошке и скрытое значение для фильтра
-    triggerContent.innerHTML = `<span class="trigger-content">${option.innerHTML}</span>`;
-    hiddenInput.value = option.dataset.value;
-    
-    closeAllSelects(); // Закрываем
-    renderCalc();      // Пересчитываем данные
     return;
   }
 
-  // 3. Если кликнули куда угодно мимо (на фон, на другие кнопки)
+  // 2. Клик по пункту списка
+  if (option) {
+    const parent = option.closest('.custom-select');
+    const hiddenInput = document.getElementById(parent.dataset.target);
+    const triggerContent = parent.querySelector('.select-trigger');
+    
+    triggerContent.innerHTML = `<span class="trigger-content">${option.innerHTML}</span>`;
+    hiddenInput.value = option.dataset.value;
+    
+    closeAllSelects();
+    renderCalc();
+    return;
+  }
+
+  // 3. Клик мимо (на любое пустое место)
   closeAllSelects();
 });
   const EMOJI_MAP = {
