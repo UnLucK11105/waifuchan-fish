@@ -607,52 +607,65 @@ function goToFish(fishName) {
   // Плавно скроллим наверх, чтобы сразу увидеть карточку
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
-// === Логика кастомных селектов (ИСПРАВЛЕННАЯ) ===
+// === Логика кастомных селектов (АБСОЛЮТНО НАДЕЖНАЯ) ===
+
+// Функция принудительного закрытия всех списков
+function closeAllSelects() {
+  document.querySelectorAll('.custom-select').forEach(s => {
+    s.classList.remove('open');
+    const opts = s.querySelector('.select-options');
+    if (opts) opts.classList.remove('show');
+  });
+}
+
 document.querySelectorAll('.custom-select').forEach(select => {
   const trigger = select.querySelector('.select-trigger');
   const options = select.querySelector('.select-options');
   const hiddenInput = document.getElementById(select.dataset.target);
 
-  // Открытие/закрытие по клику на триггер
-  trigger.addEventListener('click', () => {
-    // Если этот список уже открыт — закрываем его
-    if (select.classList.contains('open')) {
-      select.classList.remove('open');
-      options.classList.remove('show');
-    } else {
-      // Закрываем все остальные списки
-      document.querySelectorAll('.custom-select').forEach(s => {
-        s.classList.remove('open');
-        s.querySelector('.select-options').classList.remove('show');
-      });
-      // Открываем текущий
+  // Клик по самому окошку (триггеру)
+  trigger.addEventListener('click', (e) => {
+    e.stopPropagation(); // Останавливаем всплытие, чтобы глобальный клик не закрыл его сразу же
+    
+    const isOpen = select.classList.contains('open');
+    closeAllSelects(); // Сначала принудительно закрываем ВСЁ
+    
+    // Если он был закрыт — открываем
+    if (!isOpen) {
       select.classList.add('open');
       options.classList.add('show');
     }
   });
 
-  // Выбор опции
+  // Клик по конкретному пункту
   options.querySelectorAll('.option').forEach(opt => {
-    opt.addEventListener('click', () => {
+    opt.addEventListener('click', (e) => {
+      e.stopPropagation(); // Останавливаем всплытие
+      
+      // Меняем текст и значение
       trigger.innerHTML = `<span class="trigger-content">${opt.innerHTML}</span>`;
       hiddenInput.value = opt.dataset.value;
-      select.classList.remove('open');
-      options.classList.remove('show');
-      renderCalc(); // Пересчет данных
+      
+      closeAllSelects(); // Закрываем всё
+      renderCalc(); // Пересчитываем данные
     });
   });
 });
 
-// Глобальное закрытие при клике мимо (работает на всех устройствах)
+// Глобальный клик (закрывает всё, если кликнули мимо)
 document.addEventListener('click', (e) => {
-  // Если клик был вне выпадающего списка
+  // Если клик был НЕ внутри кастомного селекта
   if (!e.target.closest('.custom-select')) {
-    document.querySelectorAll('.custom-select').forEach(select => {
-      select.classList.remove('open');
-      select.querySelector('.select-options').classList.remove('show');
-    });
+    closeAllSelects();
   }
 });
+
+// Дополнительный фикс для мобилок (на случай, если клик не срабатывает)
+document.addEventListener('touchstart', (e) => {
+  if (!e.target.closest('.custom-select')) {
+    closeAllSelects();
+  }
+}, { passive: true });
   const EMOJI_MAP = {
   "Лягушка": "🐸", "Иглобрюх": "🐡", "Креветка": "🦐", "Черепаха": "🐢",
   "Тропик": "🐠", "Лобстер": "🦞", "Краб": "🦀", "Речной дракон": "🐉",
