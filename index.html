@@ -358,16 +358,15 @@ if (top3.length > 0) {
     const pct = (x.rate * 100).toFixed(1);
     const w = Math.round(x.rate / maxRate * 100);
     const warning = x.total < 20 ? ' <span class="warning-badge">⚠️</span>' : '';
-    html += `
-      <div class="drop-row rev-combo-row">
-        <div class="drop-info">
-          <span class="medal ${medalClasses[idx]}">${medals[idx]}</span>
-          <b>${x.k}</b>
-        </div>
-        <div class="bar-wrap"><div class="bar-fill fill-${item.rar}" style="width:${w}%"></div></div>
-        <div class="rev-pct ${pctClasses[idx]}"><b>${pct}%</b> (${x.hit}/${x.total})</div>
-        ${warning}
-      </div>`;
+      html += `
+        <div class="drop-row rev-combo-row">
+          <div class="drop-info">
+            <span class="medal ${medalClasses[idx]}">${medals[idx]}</span>
+            <b>${x.k}</b>
+          </div>
+          <div class="bar-wrap"><div class="bar-fill fill-${item.rar}" style="width:${w}%"></div></div>
+          <div class="rev-pct ${pctClasses[idx]}"><b>${pct}%</b> (${x.hit}/${x.total})${warning}</div>
+        </div>`;
   });
   html += '</div>';
 }
@@ -379,15 +378,14 @@ if (top3.length > 0) {
       const pct = (x.rate * 100).toFixed(1);
       const w = Math.round(x.rate / maxRate * 100);
       const warning = x.total < 20 ? ' <span class="warning-badge">⚠️</span>' : '';
-      html += `
-        <div class="drop-row rev-combo-row">
-          <div class="drop-info">
-            <b>${x.k}</b>
-          </div>
-          <div class="bar-wrap"><div class="bar-fill fill-${item.rar}" style="width:${w}%"></div></div>
-          <div class="r-${item.rar} rev-pct"><b>${pct}%</b> (${x.hit}/${x.total})</div>
-          ${warning}
-        </div>`;
+         html += `
+          <div class="drop-row rev-combo-row">
+            <div class="drop-info">
+              <b>${x.k}</b>
+            </div>
+            <div class="bar-wrap"><div class="bar-fill fill-${item.rar}" style="width:${w}%"></div></div>
+            <div class="r-${item.rar} rev-pct"><b>${pct}%</b> (${x.hit}/${x.total})${warning}</div>
+          </div>`;
     });
     html += '</div>';
   }
@@ -443,8 +441,7 @@ function renderDex() {
           <div class="combo-row">
             <span class="medal ${medalClasses[idx]}">${medals[idx]}</span>
             <span class="combo-name">${c.k}</span>
-            <span class="combo-pct ${pctClasses[idx]}"><b>${pct}%</b> (${c.hit}/${c.total})</span>
-            ${warning}
+            <span class="combo-pct ${pctClasses[idx]}"><b>${pct}%</b> (${c.hit}/${c.total})${warning}</span>
           </div>
         `;
       }).join('');
