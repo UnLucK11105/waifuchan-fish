@@ -604,6 +604,44 @@ function goToFish(fishName) {
   // Плавно скроллим наверх, чтобы сразу увидеть карточку
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
+  // === Логика кастомных селектов ===
+document.querySelectorAll('.custom-select').forEach(select => {
+  const trigger = select.querySelector('.select-trigger');
+  const options = select.querySelector('.select-options');
+  const hiddenInput = document.getElementById(select.dataset.target);
+
+  // Открытие/закрытие
+  trigger.addEventListener('click', (e) => {
+    e.stopPropagation();
+    document.querySelectorAll('.select-options').forEach(el => {
+      if (el !== options) {
+        el.classList.remove('show');
+        el.closest('.custom-select').classList.remove('open');
+      }
+    });
+    options.classList.toggle('show');
+    select.classList.toggle('open');
+  });
+
+  // Выбор опции
+  options.querySelectorAll('.option').forEach(opt => {
+    opt.addEventListener('click', () => {
+      trigger.innerHTML = `<span class="trigger-content">${opt.innerHTML}</span>`;
+      hiddenInput.value = opt.dataset.value;
+      options.classList.remove('show');
+      select.classList.remove('open');
+      renderCalc(); // Пересчет данных
+    });
+  });
+});
+
+// Закрытие при клике мимо
+document.addEventListener('click', () => {
+  document.querySelectorAll('.select-options').forEach(el => {
+    el.classList.remove('show');
+    el.closest('.custom-select').classList.remove('open');
+  });
+});
   const EMOJI_MAP = {
   "Лягушка": "🐸", "Иглобрюх": "🐡", "Креветка": "🦐", "Черепаха": "🐢",
   "Тропик": "🐠", "Лобстер": "🦞", "Краб": "🦀", "Речной дракон": "🐉",
