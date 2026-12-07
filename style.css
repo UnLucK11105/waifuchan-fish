@@ -1217,3 +1217,116 @@ select option {
   color: var(--neon-purple) !important; /* !important нужен, чтобы перебить цвет редкости при наведении */
   text-decoration-color: var(--neon-purple);
 }
+/* ═══════════════════════════════════════════════
+   КАСТОМНЫЕ ВЫПАДАЮЩИЕ СПИСКИ (НАЖИВКА/ПРИКОРМКА)
+   ═══════════════════════════════════════════════ */
+.custom-select {
+  position: relative;
+  width: 100%;
+  user-select: none;
+}
+
+.select-trigger {
+  padding: 14px 18px;
+  background: rgba(0, 0, 0, 0.4);
+  color: var(--text-primary);
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-input);
+  font-size: 0.94rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  transition: border-color 0.2s, box-shadow 0.25s, background 0.2s;
+  position: relative;
+}
+
+.select-trigger::after {
+  content: "";
+  position: absolute;
+  right: 18px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 12px;
+  height: 12px;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23b44dff' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
+  background-size: contain;
+  background-repeat: no-repeat;
+  transition: transform 0.2s;
+}
+
+.custom-select.open .select-trigger::after {
+  transform: translateY(-50%) rotate(180deg);
+}
+
+.select-trigger:hover {
+  background-color: rgba(0, 0, 0, 0.5);
+}
+
+.select-trigger:focus-within {
+  border-color: var(--neon-purple);
+  box-shadow: 0 0 0 3px var(--accent-soft), 0 0 24px rgba(180, 77, 255, 0.3);
+}
+
+.select-options {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  background: #14141f;
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-input);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+  z-index: 100;
+  max-height: 250px;
+  overflow-y: auto;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-10px);
+  transition: all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.select-options.show {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.option {
+  padding: 8px 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  color: var(--text-secondary);
+  font-size: 0.92rem;
+  transition: background 0.2s, color 0.2s;
+}
+
+.option:hover {
+  background: rgba(180, 77, 255, 0.15);
+  color: var(--text-primary);
+}
+
+/* Размер иконок 22x22 */
+.option img {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  flex-shrink: 0;
+  image-rendering: auto;
+}
+
+/* Выравнивание в самом окошке выбора */
+.trigger-content {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  line-height: 1; 
+}
+
+.trigger-content img {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  vertical-align: middle;
+}
