@@ -607,7 +607,7 @@ function goToFish(fishName) {
   // Плавно скроллим наверх, чтобы сразу увидеть карточку
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
-// === Логика кастомных селектов (ФИНАЛЬНАЯ) ===
+// === Логика кастомных селектов (БЕЗ ОШИБОК) ===
 function closeAllSelects() {
   document.querySelectorAll('.select-options').forEach(el => el.classList.remove('show'));
   document.querySelectorAll('.custom-select').forEach(el => el.classList.remove('open'));
@@ -640,10 +640,8 @@ document.addEventListener('click', function(e) {
         col.style.zIndex = '1000';
       }
     }
-    return;
-  }
-
-  if (option) {
+  } 
+  else if (option) {
     const parent = option.closest('.custom-select');
     const hiddenInput = document.getElementById(parent.dataset.target);
     const triggerContent = parent.querySelector('.select-trigger');
@@ -653,34 +651,10 @@ document.addEventListener('click', function(e) {
     
     closeAllSelects();
     renderCalc();
-    return;
-  }
-
-  closeAllSelects();
-});
-    
-    if (!isOpen) {
-      options.classList.add('show'); // Открываем текущее
-    }
-    return;
-  }
-
-  // 2. Клик по пункту списка
-  if (option) {
-    const parent = option.closest('.custom-select');
-    const hiddenInput = document.getElementById(parent.dataset.target);
-    const triggerContent = parent.querySelector('.select-trigger');
-    
-    triggerContent.innerHTML = `<span class="trigger-content">${option.innerHTML}</span>`;
-    hiddenInput.value = option.dataset.value;
-    
+  } 
+  else {
     closeAllSelects();
-    renderCalc();
-    return;
   }
-
-  // 3. Клик мимо (на любое пустое место)
-  closeAllSelects();
 });
   const EMOJI_MAP = {
   "Лягушка": "🐸", "Иглобрюх": "🐡", "Креветка": "🦐", "Черепаха": "🐢",
