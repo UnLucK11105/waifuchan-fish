@@ -1390,48 +1390,56 @@ select option {
 }
 @media (max-width: 600px) {
   .drop-row {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    align-items: start !important; /* Прижимаем к верху */
-    gap: 6px 12px !important;
+    display: grid !important;
+    /* Разделяем на две зоны: текст слева, проценты справа */
+    grid-template-columns: 1fr auto !important;
+    grid-template-areas: 
+      "info pct"
+      "bar bar" !important;
+    gap: 8px 12px !important;
+    align-items: start !important; /* Всё прижато к верху */
+    padding: 14px 16px !important;
   }
 
-  /* Блок с бейджиком и названием */
+  /* Блок с бейджиком и текстом */
   .drop-info {
+    grid-area: info !important;
     display: flex !important;
     align-items: flex-start !important;
-    flex-wrap: nowrap !important; /* ЗАПРЕЩАЕМ переносить бейджик на другую строку */
     gap: 8px !important;
+    min-width: 0 !important; /* Позволяет тексту сжиматься и переноситься */
   }
 
   /* Название рыбы */
   .drop-info b {
-    flex: 1;
-    min-width: 0;
-    word-break: break-word; /* Разрешаем перенос длинного текста */
+    flex: 1 !important;
+    min-width: 0 !important;
     white-space: normal !important;
-    line-height: 1.25;
+    word-break: break-word !important;
+    line-height: 1.25 !important;
     font-size: 0.9rem !important;
-    padding-top: 2px; /* Выравниваем текст по центру бейджика */
   }
 
-  /* Бейджик (редкость) */
+  /* Бейджик редкости */
   .drop-info .badge {
-    flex-shrink: 0; /* Запрещаем бейджику сжиматься */
+    flex-shrink: 0 !important;
+    margin-top: 1px !important; /* Чуть опускаем под текст */
   }
 
   /* Проценты справа */
   .drop-row > div:last-child {
-    max-width: none !important;
+    grid-area: pct !important;
     white-space: nowrap !important;
     font-size: 0.85rem !important;
-    padding-top: 4px; /* Выравниваем проценты с первой строкой текста */
+    font-weight: 600 !important;
+    align-self: start !important; /* Прижимаем к верхней линии */
+    margin-top: 2px !important;
   }
 
-  /* Полоска прогресса */
+  /* Полоска прогресса (занимает обе колонки снизу) */
   .drop-row > .bar-wrap {
-    grid-column: 1 / -1;
-    margin-top: 2px;
-    height: 6px;
+    grid-area: bar !important;
+    margin-top: 4px !important;
+    height: 6px !important;
   }
 }
