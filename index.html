@@ -610,19 +610,54 @@ function goToFish(fishName) {
 // === Логика кастомных селектов (ФИНАЛЬНАЯ) ===
 function closeAllSelects() {
   document.querySelectorAll('.select-options').forEach(el => el.classList.remove('show'));
+  document.querySelectorAll('.custom-select').forEach(el => el.classList.remove('open'));
+  
+  // Сбрасываем z-index у всех колонок фильтров
+  document.querySelectorAll('.controls > div').forEach(col => {
+    col.style.zIndex = '';
+    col.style.position = '';
+  });
 }
 
 document.addEventListener('click', function(e) {
   const trigger = e.target.closest('.select-trigger');
   const option = e.target.closest('.option');
 
-  // 1. Клик по окошку
   if (trigger) {
     const parent = trigger.closest('.custom-select');
     const options = parent.querySelector('.select-options');
     const isOpen = options.classList.contains('show');
     
-    closeAllSelects(); // Закрываем всё
+    closeAllSelects();
+    
+    if (!isOpen) {
+      options.classList.add('show'); 
+      parent.classList.add('open');
+      
+      const col = trigger.closest('.controls > div');
+      if (col) {
+        col.style.position = 'relative';
+        col.style.zIndex = '1000';
+      }
+    }
+    return;
+  }
+
+  if (option) {
+    const parent = option.closest('.custom-select');
+    const hiddenInput = document.getElementById(parent.dataset.target);
+    const triggerContent = parent.querySelector('.select-trigger');
+    
+    triggerContent.innerHTML = `<span class="trigger-content">${option.innerHTML}</span>`;
+    hiddenInput.value = option.dataset.value;
+    
+    closeAllSelects();
+    renderCalc();
+    return;
+  }
+
+  closeAllSelects();
+});
     
     if (!isOpen) {
       options.classList.add('show'); // Открываем текущее
