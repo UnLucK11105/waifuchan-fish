@@ -1389,34 +1389,43 @@ select option {
   }
 }
 @media (max-width: 600px) {
-  /* Выравниваем элементы по верхнему краю, чтобы проценты не прыгали */
   .drop-row {
     display: grid;
     grid-template-columns: 1fr auto;
-    align-items: start !important; 
-    gap: 6px 10px !important;
+    align-items: start !important; /* Прижимаем к верху */
+    gap: 6px 12px !important;
   }
 
-  /* Блок с названием и редкостью */
+  /* Блок с бейджиком и названием */
   .drop-info {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap; /* Разрешаем перенос, если текст длинный */
-    gap: 6px 8px !important;
+    display: flex !important;
+    align-items: flex-start !important;
+    flex-wrap: nowrap !important; /* ЗАПРЕЩАЕМ переносить бейджик на другую строку */
+    gap: 8px !important;
   }
 
-  /* Текст названия рыбы */
+  /* Название рыбы */
   .drop-info b {
-    line-height: 1.3;
+    flex: 1;
+    min-width: 0;
+    word-break: break-word; /* Разрешаем перенос длинного текста */
+    white-space: normal !important;
+    line-height: 1.25;
     font-size: 0.9rem !important;
+    padding-top: 2px; /* Выравниваем текст по центру бейджика */
+  }
+
+  /* Бейджик (редкость) */
+  .drop-info .badge {
+    flex-shrink: 0; /* Запрещаем бейджику сжиматься */
   }
 
   /* Проценты справа */
   .drop-row > div:last-child {
-    max-width: none !important; /* Убираем жесткое ограничение ширины */
-    white-space: nowrap !important; /* Запрещаем переносить "4.5% (87)" на две строки */
+    max-width: none !important;
+    white-space: nowrap !important;
     font-size: 0.85rem !important;
-    padding-top: 2px; /* Легкий отступ сверху для выравнивания с текстом */
+    padding-top: 4px; /* Выравниваем проценты с первой строкой текста */
   }
 
   /* Полоска прогресса */
