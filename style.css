@@ -1378,67 +1378,52 @@ select option {
   }
 }
 @media (max-width: 600px) {
-  /* Убеждаемся, что у колонок есть позиционирование */
-  .controls > div {
-    position: relative;
-  }
-  
-  /* Делаем фон выпадашки максимально плотным */
-  .select-options {
-    background: #111118 !important; 
-  }
-}
-@media (max-width: 600px) {
   .drop-row {
     display: grid !important;
-    /* Разделяем на две зоны: текст слева, проценты справа */
-    grid-template-columns: 1fr auto !important;
-    grid-template-areas: 
-      "info pct"
-      "bar bar" !important;
-    gap: 8px 12px !important;
-    align-items: start !important; /* Всё прижато к верху */
+    /* Левая часть (текст) занимает всё место, проценты - по размеру */
+    grid-template-columns: 1fr auto !important; 
+    gap: 6px 12px !important;
+    align-items: center !important; 
     padding: 14px 16px !important;
   }
 
-  /* Блок с бейджиком и текстом */
+  /* Блок с бейджиком и названием */
   .drop-info {
-    grid-area: info !important;
+    grid-column: 1 !important;
+    grid-row: 1 !important;
     display: flex !important;
-    align-items: flex-start !important;
+    align-items: center !important; 
+    flex-wrap: nowrap !important; /* ЖЕСТКО запрещаем переносить бейджик */
     gap: 8px !important;
-    min-width: 0 !important; /* Позволяет тексту сжиматься и переноситься */
+    min-width: 0 !important; /* Позволяет тексту сжиматься внутри */
   }
 
-  /* Название рыбы */
+  /* Само название рыбы */
   .drop-info b {
     flex: 1 !important;
     min-width: 0 !important;
-    white-space: normal !important;
-    word-break: break-word !important;
-    line-height: 1.25 !important;
     font-size: 0.9rem !important;
-  }
-
-  /* Бейджик редкости */
-  .drop-info .badge {
-    flex-shrink: 0 !important;
-    margin-top: 1px !important; /* Чуть опускаем под текст */
+    line-height: 1.3 !important;
+    white-space: normal !important; /* Разрешаем тексту переноситься */
+    word-break: break-word !important; 
   }
 
   /* Проценты справа */
   .drop-row > div:last-child {
-    grid-area: pct !important;
-    white-space: nowrap !important;
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    text-align: right !important;
     font-size: 0.85rem !important;
     font-weight: 600 !important;
-    align-self: start !important; /* Прижимаем к верхней линии */
-    margin-top: 2px !important;
+    white-space: nowrap !important;
+    max-width: none !important; /* Убираем старое ограничение в 90px */
+    align-self: center !important; 
   }
 
-  /* Полоска прогресса (занимает обе колонки снизу) */
+  /* Полоска прогресса */
   .drop-row > .bar-wrap {
-    grid-area: bar !important;
+    grid-column: 1 / -1 !important; /* Растягиваем на всю ширину */
+    grid-row: 2 !important;
     margin-top: 4px !important;
     height: 6px !important;
   }
