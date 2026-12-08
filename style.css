@@ -1377,3 +1377,14 @@ select option {
     box-shadow: 0 10px 40px rgba(0, 0, 0, 0.9) !important;
   }
 }
+@media (max-width: 600px) {
+  /* Убеждаемся, что у колонок есть позиционирование */
+  .controls > div {
+    position: relative;
+  }
+  
+  /* Делаем фон выпадашки максимально плотным */
+  .select-options {
+    background: #111118 !important; 
+  }
+}
