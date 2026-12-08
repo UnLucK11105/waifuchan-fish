@@ -1350,14 +1350,51 @@ select option {
   object-fit: contain;
   vertical-align: middle;
 }
+/* ═══════════════════════════════════════════════
+   ЖЕСТКИЙ ФИКС СЛОЕВ И ВЫРАВНИВАНИЯ ДЛЯ МОБИЛОК
+   ═══════════════════════════════════════════════ */
 @media (max-width: 600px) {
-  .controls {
+  /* 1. Убиваем все блюры на мобилках, чтобы не ломали слои */
+  .controls, .custom-select, .select-trigger, .select-options {
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
-    background: var(--bg-elevated) !important;
   }
-  
+
+  /* 2. Изолируем контейнер фильтров */
+  .controls {
+    isolation: isolate;
+  }
+
+  /* 3. Каждый селект создает свой жесткий слой */
   .custom-select {
-    transform: translateZ(0) !important;
+    position: relative;
+    z-index: 1;
+    transform: translateZ(0);
+  }
+
+  /* 4. Открытый селект поднимаем на недосягаемую высоту */
+  .custom-select.open {
+    z-index: 9999 !important;
+  }
+
+  /* 5. Делаем фон списка абсолютно непрозрачным и даем мощную тень */
+  .select-options {
+    background: #14141f !important;
+    box-shadow: 0 15px 50px rgba(0, 0, 0, 0.95) !important;
+  }
+
+  /* 6. Выравниваем иконки и текст в списке по одной линии */
+  .option {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+  }
+  .option img {
+    margin-right: 12px !important;
+  }
+  .option span {
+    margin: 0 !important;
+    padding: 0 !important;
+    line-height: 1.2 !important;
   }
 }
