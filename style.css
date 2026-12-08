@@ -157,12 +157,7 @@ main { padding-top: var(--s6); min-height: 70vh; }
 .seg .ico, .picks .ico { width: 34px; height: 34px; }
 .seg svg.ico, .picks svg.ico { width: 26px; height: 26px; margin-block: 4px; color: var(--muted); }
 .seg button.now::after { content: ""; position: absolute; top: 6px; right: 6px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
-.picks button:disabled { opacity: .4; cursor: default; }
-
-.soon { padding: var(--s4); border: 1px dashed var(--line-strong); border-radius: var(--r); font-size: 13px; color: var(--muted); }
-.soon-icons { display: flex; gap: var(--s4); margin-bottom: var(--s3); }
-.soon-icons img { width: 32px; height: 32px; filter: grayscale(1); opacity: .45; }
-.soon b { color: var(--text); font-weight: 600; }
+.note:empty { display: none; }
 
 /* ───────── Каталог и карточка ───────── */
 .find { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: var(--s5); align-items: start; }
@@ -252,6 +247,15 @@ details + details { border-top: 0; }
 .totals + .hint { margin-top: var(--s3); }
 
 .catch { margin-top: var(--s3); }
+
+/* Данных мало: находки показаны без цвета */
+.lack { margin-bottom: var(--s3); padding: var(--s4); border: 1px dashed var(--line-strong); border-radius: var(--r); font-size: 14px; color: var(--muted); }
+.lack b { display: block; margin-bottom: var(--s1); color: var(--text); font-weight: 600; }
+.catch.lacking .pic { filter: grayscale(1); opacity: .4; }
+.catch.lacking li { --tone: #6f658f; }
+.catch.lacking .catch-name b, .catch.lacking .row-num b { color: var(--muted); font-weight: 500; }
+.weather li.lacking .ico { filter: grayscale(1); opacity: .45; }
+.weather li.lacking b { color: var(--muted); font-weight: 500; }
 .catch li { border-top: 1px solid var(--line); }
 .catch-row { display: grid; grid-template-columns: 44px minmax(0, 200px) minmax(40px, 1fr) 96px; gap: var(--s4); align-items: center; padding: var(--s2) var(--s1); }
 a.catch-row:hover { background: var(--panel); }
