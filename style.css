@@ -1360,41 +1360,26 @@ select option {
     -webkit-backdrop-filter: none !important;
   }
 
-  /* 2. Изолируем контейнер фильтров */
   .controls {
-    isolation: isolate;
-  }
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background: rgba(18, 18, 32, 0.95) !important; /* Делаем фон чуть плотнее, чтобы компенсировать отсутствие блюра */
+}
 
-  /* 3. Каждый селект создает свой жесткий слой */
-  .custom-select {
-    position: relative;
-    z-index: 1;
-    transform: translateZ(0);
-  }
+/* 2. Сбрасываем лишние слои у обычных селектов */
+.custom-select {
+  z-index: auto !important;
+  transform: none !important;
+}
 
-  /* 4. Открытый селект поднимаем на недосягаемую высоту */
-  .custom-select.open {
-    z-index: 9999 !important;
-  }
+/* 3. Открытый селект поднимаем над всей сеткой */
+.custom-select.open {
+  z-index: 1000 !important; 
+}
 
-  /* 5. Делаем фон списка абсолютно непрозрачным и даем мощную тень */
-  .select-options {
-    background: #14141f !important;
-    box-shadow: 0 15px 50px rgba(0, 0, 0, 0.95) !important;
-  }
-
-  /* 6. Выравниваем иконки и текст в списке по одной линии */
-  .option {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: flex-start !important;
-  }
-  .option img {
-    margin-right: 12px !important;
-  }
-  .option span {
-    margin: 0 !important;
-    padding: 0 !important;
-    line-height: 1.2 !important;
-  }
+/* 4. Сам выпадающий список делаем абсолютно непрозрачным и ставим выше всего */
+.select-options {
+  z-index: 1001 !important;
+  background: #14141f !important;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.9) !important;
 }
