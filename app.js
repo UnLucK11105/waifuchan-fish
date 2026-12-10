@@ -4,7 +4,7 @@
 
 const WORKER_URL = "https://script.google.com/macros/s/AKfycbySMLiPodiNzGwaAemDVPCJfkeoUlHrQ14tZVRsxqvOMIGrhENjn1ITlBAKHEVh6mCu/exec";
 const PUBLISHED_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTXiFLUMG-vxqP2_TuYsDuSuCxU2sZ1JNmVEgTq9rvwPjEqNcYDZ4bT8Tx_xkYtVjSCRKRPImVRwU0D/pub?gid=235959870&single=true&output=csv";
-const CACHE_KEY = "waifuchan_logs_v9";
+const CACHE_KEY = "waifuchan_logs_v10";
 
 /* Название|Редкость|Время|Наживка */
 const RAW = [
@@ -71,6 +71,9 @@ const CHUMS = [["Без", null], ["Хлебная", "1f963"], ["Пахучая",
 
 const WEATHERS = ["Ясно", "Облачно", "Дождь/снег", "Туман/метель"];
 const WEATHER_ALIAS = { "ясно": 0, "облачно": 1, "дождь": 2, "снег": 2, "дождь/снег": 2, "туман": 3, "метель": 3, "туман/метель": 3 };
+const SEASONS = ["Весна", "Лето", "Осень", "Зима"];
+const SEASON_ALIAS = { "весна": 0, "лето": 1, "осень": 2, "зима": 3 };
+const MIN_CASTS = 20;                  // меньше — процентам по погоде и сезону верить нельзя
 const norm = s => String(s).toLowerCase().replace(/ё/g, "е").trim();
 const BY_NAME = new Map(DB.map(x => [norm(x.name), x]));
 
@@ -115,6 +118,7 @@ const store = {
 let logs = [];
 let notes = [];                        // записки авторов
 let setWeather = "*";
+let setSeason = "*";
 let combos = [];                       // [{t,b,c,total,chest,shiny,hits:Map}]
 let findTime = ANY;                    // фильтр каталога
 let setChoice = null;                  // время в «Моём наборе»; null — идти за часами игры
@@ -179,6 +183,7 @@ function pic(name, cls = "pic") {
 const art = (name, cls = "ico") => `<img class="${cls}" src="img/ui/${name}.webp" alt="">`;
 const timeArt = (t, cls) => art("time-" + TIMES.indexOf(t), cls);
 const weatherArt = w => art("weather-" + WEATHERS.indexOf(w));
+const seasonArt = v => art("season-" + SEASONS.indexOf(v));
 
 const NONE_ICON = '<circle cx="12" cy="12" r="8"/><path d="M6.5 17.5l11-11"/>';
 const ALL_ICON = '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>';
@@ -337,21 +342,21 @@ function nowLine(item) {
     ${wait ? `Лучшее время — ${best.t.toLowerCase()}, с ${hh(HOURS[best.t][0])}, через ${duration(wait)}.` : ""}</span></p>`;
 }
 
-/* Как часто находка ловится в разную погоду — только на тех наборах, где она вообще попадалась */
-function weatherBlock(item) {
+/* Как часто находка ловится в разный сезон или погоду — только на тех наборах, где она вообще попадалась */
+function conditionBlock(item, title, field, values, icon) {
   const key = norm(item.name);
   const where = new Set(combos.filter(g => g.hits.has(key)).map(g => `${g.t}|${g.b}|${g.c}`));
-  const stat = WEATHERS.map(w => ({ w, total: 0, hit: 0 }));
+  const stat = values.map(v => ({ v, total: 0, hit: 0 }));
   logs.forEach(r => {
-    const row = stat.find(x => x.w === r.w);
+    const row = stat.find(x => x.v === r[field]);
     if (!row || !where.has(`${r.t}|${r.b}|${r.c}`)) return;
     row.total++;
     if (norm(r.u) === key) row.hit++;
   });
   if (!stat.some(x => x.total)) return "";
-  return `<h3>По погоде</h3><ul class="weather">${stat.map((x, i) => `
-    <li>${weatherArt(x.w)}<span>${x.w}</span>
-      <span class="row-num"><b>${x.total ? pct(x.hit / x.total) : "—"}</b><small>${x.total ? `${x.hit} из ${x.total}${x.total < 20 ? ", мало" : ""}` : "нет замеров"}</small></span></li>`).join("")}</ul>`;
+  return `<h3>${title}</h3><ul class="weather">${stat.map(x => `
+    <li${x.total < MIN_CASTS ? ' class="lacking"' : ""}>${icon(x.v)}<span>${x.v}</span>
+      <span class="row-num"><b>${x.total ? pct(x.hit / x.total) : "—"}</b><small>${x.total ? `${x.hit} из ${x.total}` : ""}${x.total < MIN_CASTS ? `${x.total ? ", " : ""}мало данных` : ""}</small></span></li>`).join("")}</ul>`;
 }
 
 function renderDetail(item) {
@@ -402,7 +407,7 @@ function renderDetail(item) {
     ${logs.length ? nowLine(item) : ""}
     ${notesList(notesFor(item.name))}
     ${body}
-    ${logs.length ? weatherBlock(item) : ""}`;
+    ${logs.length ? conditionBlock(item, "По сезону", "s", SEASONS, seasonArt) + conditionBlock(item, "По погоде", "w", WEATHERS, weatherArt) : ""}`;
 
   const any = el.querySelector("[data-anytime]");
   if (any) any.onclick = () => setFindTime(ANY);
@@ -493,33 +498,16 @@ function picks(el, list, value, anyLabel, label, icon, onPick) {
 }
 
 function setHash() {
-  history.replaceState(null, "", "#/set/" + [setChoice || "now", mySet.b, mySet.c, setWeather].map(encodeURIComponent).join("/"));
+  history.replaceState(null, "", "#/set/" + [setChoice || "now", mySet.b, mySet.c, setWeather, setSeason].map(encodeURIComponent).join("/"));
   render();
 }
 
-/* Отбирать по погоде можно только там, где она уже записана */
-function renderWeatherPicks() {
-  const el = document.getElementById("setWeather");
-  const count = new Map(WEATHERS.map(w => [w, 0]));
-  logs.forEach(r => { if (count.has(r.w)) count.set(r.w, count.get(r.w) + 1); });
-  const any = [...count.values()].some(Boolean);
-  if (!any && logs.length) setWeather = ANY;
-
-  if (!any) {
-    el.className = "soon";
-    el.onclick = null;
-    el.innerHTML = `<div class="soon-icons">${WEATHERS.map(w => weatherArt(w)).join("")}</div>
-      <p><b>Пока недоступно.</b> В замерах ещё не записывали погоду, поэтому отбирать по ней нечего. Выбор откроется сам, когда появятся первые записи.</p>`;
-    return;
-  }
-  el.className = "picks";
-  picks(el, WEATHERS.map(w => [w]), setWeather, "Любая", v => v.replace("/", "/<wbr>"), weatherArt, v => { setWeather = v; setHash(); });
-  el.querySelectorAll("button").forEach(btn => {
-    if (btn.dataset.v !== ANY && !count.get(btn.dataset.v)) {
-      btn.disabled = true;
-      btn.title = "Замеров с такой погодой пока нет";
-    }
-  });
+/* Сезон и погоду можно выбрать всегда; под плитками сказано, если записей ещё нет совсем */
+function conditionPicks(id, field, values, value, icon, emptyText, onPick) {
+  const el = document.getElementById(id);
+  picks(el, values.map(v => [v]), value, field === "w" ? "Любая" : "Любой", v => v.replace("/", "/<wbr>"), icon, onPick);
+  document.getElementById(id + "Note").textContent =
+    logs.length && !logs.some(r => values.includes(r[field])) ? emptyText : "";
 }
 
 function renderSet() {
@@ -529,22 +517,37 @@ function renderSet() {
   picks(document.getElementById("setBait"), BAITS, b, "Любая", v => v, baitIcon, v => { mySet.b = v; setHash(); });
   picks(document.getElementById("setChum"), CHUMS, c, "Любая", v => v === "Без" ? "Без" : v, chumIcon, v => { mySet.c = v; setHash(); });
 
-  renderWeatherPicks();
+  conditionPicks("setSeason", "s", SEASONS, setSeason, seasonArt, "Сезон в замерах пока не записывали.", v => { setSeason = v; setHash(); });
+  conditionPicks("setWeather", "w", WEATHERS, setWeather, weatherArt, "Погоду в замерах пока не записывали.", v => { setWeather = v; setHash(); });
 
   const el = document.getElementById("setResult");
   if (!logs.length) { el.innerHTML = `<p class="empty">Замеры ещё не загрузились.</p>`; return; }
 
-  const hint = notesList(notesFor(b === ANY ? "" : b, c === ANY ? "" : c, setWeather === ANY ? "" : setWeather));
-  const source = setWeather === ANY ? combos : indexOf(logs.filter(r => r.w === setWeather));
+  const pick = v => v === ANY ? "" : v;
+  const hint = notesList(notesFor(pick(b), pick(c), pick(setWeather), pick(setSeason)));
+  const fits = g => (time === ANY || g.t === time) && (b === ANY || g.b === b) && (c === ANY || g.c === c);
+  const casts = list => list.reduce((n, g) => n + g.total, 0);
+  const filtered = setWeather !== ANY || setSeason !== ANY;
 
-  const match = source.filter(g => (time === ANY || g.t === time) && (b === ANY || g.b === b) && (c === ANY || g.c === c));
-  const total = match.reduce((n, g) => n + g.total, 0);
+  let match = (filtered
+    ? indexOf(logs.filter(r => (setWeather === ANY || r.w === setWeather) && (setSeason === ANY || r.s === setSeason)))
+    : combos).filter(fits);
+  const own = casts(match);
+  const lacking = filtered && own < MIN_CASTS;   // тогда показываем набор по всем замерам, но без цвета
+  if (lacking) match = combos.filter(fits);
+  const total = casts(match);
 
   if (!total) {
     el.innerHTML = `${hint}
-      <p class="empty">${setWeather === ANY ? "Такой набор ещё не проверяли. Выберите другую прикормку или время." : "С такой погодой этот набор ещё не замеряли. Выберите «Любая»."}</p>`;
+      <p class="empty">Такой набор ещё не проверяли. Выберите другую прикормку или время.</p>`;
     return;
   }
+
+  const ignored = [setSeason !== ANY && "сезона", setWeather !== ANY && "погоды"].filter(Boolean).join(" и ");
+  const lackNote = !lacking ? "" : `<div class="lack" role="status">
+      <b>Недостаточно данных</b>
+      <p>${own ? `С такими условиями записано ${own} ${plural(own, "заброс", "заброса", "забросов")}, а нужно хотя бы ${MIN_CASTS}.` : "С такими условиями этот набор ещё не замеряли."} Ниже его улов по всем замерам, без учёта ${ignored}.</p>
+    </div>`;
 
   const counts = new Map();
   let chest = 0, shiny = 0;
@@ -558,6 +561,7 @@ function renderSet() {
 
   el.innerHTML = `
     ${hint}
+    ${lackNote}
     <dl class="totals">
       <div><dt>Забросов</dt><dd>${num(total)}</dd></div>
       <div><dt>Сундук</dt><dd>${pct(chest / total)}</dd></div>
@@ -566,7 +570,7 @@ function renderSet() {
     </dl>
     ${total < 20 ? `<p class="hint">Меньше 20 забросов: проценты могут сильно врать.</p>` : ""}
     ${mixed ? `<p class="note">Здесь сложены разные наборы. Точный шанс видно, когда выбраны и время, и наживка, и прикормка.</p>` : ""}
-    <ul class="catch">${list.map(([key, n]) => {
+    <ul class="catch${lacking ? " lacking" : ""}">${list.map(([key, n]) => {
       const item = BY_NAME.get(key);
       const name = item ? item.name : key;
       const tag = item ? "a" : "div";
@@ -589,10 +593,14 @@ function bars(title, entries) {
     `<li><span>${esc(name)}</span><i><u style="width:${n / max * 100}%"></u></i><b>${num(n)}</b></li>`).join("")}</ul></div>`;
 }
 
-function weatherCoverage() {
-  const counts = WEATHERS.map(w => [w, logs.filter(r => r.w === w).length]);
-  if (counts.some(c => c[1])) return bars("По погоде", counts);
-  return `<div class="card"><h2>По погоде</h2><p class="lead">Погоду только начинаем записывать. Разбивка появится вместе с первыми замерами.</p></div>`;
+function conditionCoverage() {
+  const parts = [["По сезону", "s", SEASONS], ["По погоде", "w", WEATHERS]]
+    .map(([title, field, values]) => [title, values.map(v => [v, logs.filter(r => r[field] === v).length])]);
+  const filled = parts.filter(([, counts]) => counts.some(c => c[1]));
+  const waiting = parts.length - filled.length;
+  return filled.map(([title, counts]) => bars(title, counts)).join("") + (!waiting ? "" : `<div class="card">
+    <h2>${waiting === 2 ? "Сезон и погода" : filled[0][1] === parts[0][1] ? "По погоде" : "По сезону"}</h2>
+    <p class="lead">Только начинаем записывать. Разбивка появится вместе с первыми замерами.</p></div>`);
 }
 
 function renderAuthor() {
@@ -616,9 +624,11 @@ function renderAuthor() {
     if (!BY_NAME.has(norm(r.u))) flag("Улов", r.u);
     if (!BAITS.some(x => x[0] === r.b)) flag("Наживка", r.b);
     if (!CHUMS.some(x => x[0] === r.c)) flag("Прикормка", r.c);
+    if (r.s && r.s[0] === "?") flag("Сезон", r.s.slice(1));
     if (r.w && r.w[0] === "?") flag("Погода", r.w.slice(1));
   });
   const withWeather = logs.filter(r => WEATHERS.includes(r.w)).length;
+  const withSeason = logs.filter(r => SEASONS.includes(r.s)).length;
 
   el.innerHTML = `
     <h1>Для авторов</h1>
@@ -634,6 +644,7 @@ function renderAuthor() {
       <li><b>Сундук</b><span>флажок</span></li>
       <li><b>Дроп с сундука</b><span>что выпало</span></li>
       <li><b>Шайни</b><span>флажок</span></li>
+      <li><b>Сезон</b><span>${SEASONS.join(", ")}</span></li>
       <li><b>Погода</b><span>${WEATHERS.join(", ")}</span></li>
     </ol>
     <p class="note">Сайт сам подхватывает новые строки, код менять не нужно. Подробная инструкция — в файле README на GitHub.</p>
@@ -649,9 +660,9 @@ function renderAuthor() {
     <h2>Опечатки в таблице</h2>
     ${odd.size ? `<ul class="notes">${[...odd].map(([k, n]) => `<li><p>${esc(k)} — ${n} ${plural(n, "строка", "строки", "строк")}</p></li>`).join("")}</ul>` : `<p>Все значения распознаны.</p>`}
 
-    <h2>Погода</h2>
-    <p>Это новый столбец: напишите «Погода» в первой строке после «Шайни» и заполняйте его в новых строках. Старые можно оставить пустыми.</p>
-    <p class="note">С погодой записано: ${num(withWeather)} из ${num(logs.length)}.</p>
+    <h2>Сезон и погода</h2>
+    <p>Заполняйте эти столбцы в новых строках, старые можно оставить пустыми. Пока на набор с выбранным сезоном или погодой меньше ${MIN_CASTS} забросов, сайт пишет «Недостаточно данных» и показывает улов по всем замерам.</p>
+    <p class="note">С сезоном записано: ${num(withSeason)}, с погодой: ${num(withWeather)}, всего забросов: ${num(logs.length)}.</p>
 
     <h2>Записки</h2>
     <p>Записки пишутся на отдельном листе той же таблицы. Заголовки в первой строке: «Дата», «О чём», «Текст». «О чём» — название рыбы, наживки, прикормки или погоды, несколько через точку с запятой. Если оставить пустым, записка будет только на главной и в разделе новичка.</p>
@@ -733,7 +744,7 @@ function renderHome() {
         <div class="stack">
           ${bars("По времени суток", group("t", TIMES))}
           ${bars("По прикормкам", group("c", CHUMS.map(c => c[0])).map(([c, n]) => [chumName(c), n]))}
-          ${weatherCoverage()}
+          ${conditionCoverage()}
         </div>
         ${bars("По наживкам", group("b", BAITS.map(b => b[0])).sort((a, b) => b[1] - a[1]))}
       </div>
@@ -763,7 +774,8 @@ function route() {
   });
   if (view === "set") {
     if (args.length >= 3) {
-      const [t, b, c, w] = args;
+      const [t, b, c, w, season] = args;
+      setSeason = SEASONS.includes(season) ? season : ANY;
       setWeather = WEATHERS.includes(w) ? w : ANY;
       setChoice = t === ANY || TIMES.includes(t) ? t : null;
       mySet = { b: BAITS.some(x => x[0] === b) ? b : ANY, c: CHUMS.some(x => x[0] === c) ? c : ANY };
@@ -825,7 +837,9 @@ function parseRawText(raw) {
   const validTimes = new Set(TIMES.map(t => t.toLowerCase()));
   const yes = v => ["true", "1", "истина"].includes((v || "").toLowerCase());
   const lines = raw.replace(/^\uFEFF/, "").split(/\r?\n/);
-  const weatherAt = (lines[0] || "").split(/[\t;,]/).findIndex(h => norm(h.replace(/"/g, "")) === "погода");
+  const header = (lines[0] || "").split(/[\t;,]/).map(h => norm(h.replace(/"/g, "")));
+  const weatherAt = header.indexOf("погода"), seasonAt = header.indexOf("сезон");
+  const known = (value, values, alias) => !value ? "" : values[alias[norm(value)]] || "?" + value;
   for (const line of lines) {
     const ln = line.trim();
     if (!ln) continue;
@@ -837,7 +851,8 @@ function parseRawText(raw) {
         t: t[0].toUpperCase() + t.slice(1).toLowerCase(),
         b, c: chum || "Без", u,
         ch: yes(c[4]), sh: yes(c[6]),
-        w: weatherAt < 0 || !c[weatherAt] ? "" : WEATHERS[WEATHER_ALIAS[norm(c[weatherAt])]] || "?" + c[weatherAt]
+        s: known(c[seasonAt], SEASONS, SEASON_ALIAS),
+        w: known(c[weatherAt], WEATHERS, WEATHER_ALIAS)
       });
     }
   }
