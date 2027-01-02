@@ -102,7 +102,7 @@ const IMAGE_ALIAS = {
   "Якорь": "yakor",
   "Зонтик": "zontik",
   "Рыба-тыква": "tykva",
-  "Рыба-призрак": "prizrak"
+  "Рыба-призрак": "prizrak",
   "Тюлень": "tyulen",
   "Ракушка": "rakushka",
   "Выдра": "vydra",
