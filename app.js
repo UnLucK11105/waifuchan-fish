@@ -68,7 +68,42 @@ const festivals = [
 const festival = item => festivals.find(f=>f.names.has(item.name));
 const toneOf = item => festival(item)?.key || rarityKey(item.rarity);
 const labelOf = item => festival(item) ? "Ивентовая · "+festival(item).many : item.rarity;
-const IMAGE_ALIAS = {"Рыба-куранты":"kuranty","Рыба Франкенштейна": "franken", "Сельдь": "herring", "Снежинка": "snow", "Ледышка": "ice", "Рыба Дед Мороз": "frost", "Шампанское": "champagne", "Селёдка под шубой": "salad", "Удильщик-гирлянда": "garland", "Рыба-тыква": "tykva", "Рыба-призрак": "prizrak" };
+const IMAGE_ALIAS = {
+  "Амфора": "amfora",
+  "Консервная банка": "banka",
+  "Ботинок": "boot",
+  "Шампанское": "champagne",
+  "Черепаха": "cherepaha",
+  "Дельфин": "delfin",
+  "Речной дракон": "drakon",
+  "Рыба Франкенштейна": "franken",
+  "Рыба Дед Мороз": "frost",
+  "Удильщик-гирлянда": "garland",
+  "Сельдь": "herring",
+  "Ледышка": "ice",
+  "Иглобрюх": "iglobryuh",
+  "Кальмар": "kalmar",
+  "Кит": "kit",
+  "Старый ключ": "klyuch",
+  "Кольцо": "kolco",
+  "Краб": "krab",
+  "Крокодил": "krokodil",
+  "Рыба-куранты": "kuranty",
+  "Лобстер": "lobster",
+  "Лягушка": "lyagushka",
+  "Медуза": "meduza",
+  "Осьминог": "osminog",
+  "Селёдка под шубой": "seld-shuba",
+  "Голубой кит": "sinij_kit",
+  "Снежинка": "snow",
+  "Чей-то телефон": "telefon",
+  "Трезубец": "trezubec",
+  "Тропик": "tropik",
+  "Якорь": "yakor",
+  "Зонтик": "zontik",
+  "Рыба-тыква": "tykva",
+  "Рыба-призрак": "prizrak"
+};
 
 const DB = RAW.map(s => {
   const [name, rarity, time, bait] = s.split("|");
@@ -87,9 +122,9 @@ const rarityKey = r => (RARITIES.find(x => x.id === r) || RARITIES[4]).key;
 
 const TIMES = ["Утро", "День", "Вечер", "Ночь"];
 const BAITS = [
-  ["Хлеб", "1f35e"], ["Червь", "1fab1"], ["Мотыль", "1f41b"], ["Креветка", "1f990"],
-  ["Блесна", "1f944"], ["Корм для рыбок", "1f420"], ["Магнит", "1f9f2"], ["Светлячок", "2728"],
-  ["Перламутровая", "1fae7"], ["Лунная приманка", "1f319"], ["Криль", "1f30a"]
+  ["Хлеб", "bait-bread"], ["Червь", "bait-worm"], ["Мотыль", "bait-bloodworm"], ["Креветка", "bait-shrimp"],
+  ["Блесна", "bait-spoon"], ["Корм для рыбок", "bait-flakes"], ["Магнит", "bait-magnet"], ["Светлячок", "bait-firefly"],
+  ["Перламутровая", "bait-pearl"], ["Лунная приманка", "bait-moon"], ["Криль", "bait-krill"]
 ];
 const CHUMS = [["Без", null], ["Хлебная", "1f963"], ["Пахучая", "1fad9"], ["Крупная", "1f33d"]];
 
