@@ -103,6 +103,13 @@ const IMAGE_ALIAS = {
   "Зонтик": "zontik",
   "Рыба-тыква": "tykva",
   "Рыба-призрак": "prizrak"
+  "Тюлень": "tyulen",
+  "Ракушка": "rakushka",
+  "Выдра": "vydra",
+  "Устрица": "ustrica",
+  "Креветка": "krevetka",
+  "Серебряная монета": "moneta",
+  "Носок": "nosok",
 };
 
 const DB = RAW.map(s => {
