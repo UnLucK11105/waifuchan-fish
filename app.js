@@ -126,7 +126,7 @@ const BAITS = [
   ["Блесна", "bait-spoon"], ["Корм для рыбок", "bait-flakes"], ["Магнит", "bait-magnet"], ["Светлячок", "bait-firefly"],
   ["Перламутровая", "bait-pearl"], ["Лунная приманка", "bait-moon"], ["Криль", "bait-krill"]
 ];
-const CHUMS = [["Без", null], ["Хлебная", "1f963"], ["Пахучая", "1fad9"], ["Крупная", "1f33d"]];
+const CHUMS = [["Без", null], ["Хлебная", "ground-crumbs"], ["Пахучая", "ground-scent"], ["Крупная", "ground-heavy"]];
 
 const WEATHERS = ["Ясно", "Облачно", "Дождь/снег", "Туман/метель"];
 const WEATHER_ALIAS = { "ясно": 0, "облачно": 1, "дождь": 2, "снег": 2, "дождь/снег": 2, "туман": 3, "метель": 3, "туман/метель": 3 };
@@ -281,8 +281,8 @@ const ALL_ICON = '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>';
 const svg = d => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 
 const iconFile = (list, name) => (list.find(x => x[0] === name) || [])[1];
-const baitIcon = b => iconFile(BAITS, b) ? `<img class="ico" src="img/${iconFile(BAITS, b)}.png" alt="">` : svg(NONE_ICON);
-const chumIcon = c => iconFile(CHUMS, c) ? `<img class="ico" src="img/${iconFile(CHUMS, c)}.png" alt="">` : svg(NONE_ICON);
+const baitIcon = b => iconFile(BAITS, b) ? `<img class="ico" src="img/${iconFile(BAITS, b)}.webp" alt="">` : svg(NONE_ICON);
+const chumIcon = c => iconFile(CHUMS, c) ? `<img class="ico" src="img/${iconFile(CHUMS, c)}.webp" alt="">` : svg(NONE_ICON);
 const chumName = c => c === "Без" ? "Без прикормки" : c;
 
 function seg(el, value, onPick, anyLabel = "Любое") {
