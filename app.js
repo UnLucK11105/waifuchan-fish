@@ -4,7 +4,7 @@
 
 const WORKER_URL = "https://script.google.com/macros/s/AKfycbySMLiPodiNzGwaAemDVPCJfkeoUlHrQ14tZVRsxqvOMIGrhENjn1ITlBAKHEVh6mCu/exec";
 const PUBLISHED_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTXiFLUMG-vxqP2_TuYsDuSuCxU2sZ1JNmVEgTq9rvwPjEqNcYDZ4bT8Tx_xkYtVjSCRKRPImVRwU0D/pub?gid=235959870&single=true&output=csv";
-const CACHE_KEY = "waifuchan_logs_v11";
+const CACHE_KEY = "waifuchan_logs_v12_modes";
 
 /* Название|Редкость|Время|Наживка */
 const RAW = [
@@ -181,7 +181,21 @@ const store = {
   set(k, v) { try { localStorage.setItem(k, v); } catch {} }
 };
 
-let logs = [];
+let logs = [],allBites=[],biteMode='pool';
+function pickBite(m){
+ biteMode=m;
+ logs=allBites.filter(v=>biteMatches(v,m));
+ combos=indexOf(logs);
+ render();
+}
+function showBites(){
+ let panel=document.getElementById('bitePanel');
+ if(!panel){
+   panel=document.createElement('div');panel.id='bitePanel';
+   document.querySelector('main').prepend(panel)
+ }
+ panel.innerHTML=bitePanel(allBites,biteMode,true)
+}
 let notes = [];                        // записки авторов
 let setWeather = "*";
 let setSeason = "*";
@@ -242,6 +256,15 @@ const fishHref = name => "#/fish/" + encodeURIComponent(name);
 
 const winterStyle=document.createElement('style');
 winterStyle.textContent = `
+#bitePanel{margin:0 0 18px}
+.biteBar{background:var(--panel);border:1px solid var(--line);padding:12px 16px;border-radius:16px;font-size:14px}
+.biteBar label{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;font-weight:600}
+.biteBar select{font:inherit;color:var(--text);background:var(--raise);border:1px solid var(--line-strong);border-radius:12px;padding:9px;max-width:100%;min-width:0}
+.biteBar small{display:block;margin-top:5px}
+.biteDetails summary{color:#ccb3ff;cursor:pointer;margin-top:6px}
+.biteDetails p{font-size:13px;color:var(--muted);margin-top:5px}
+@media(max-width:530px){.biteBar select{width:100%}.biteBar{padding:10px 12px}}
+
 .r-event{--tone:#ff9f45}
 .r-newyear{--tone:#75ceff}
 .event-list{margin-top:var(--s6)}
@@ -479,7 +502,7 @@ function renderDetail(item) {
   let body;
 
   if (!logs.length) {
-    body = `<p class="empty">Замеры ещё не загрузились.</p>`;
+    body = `<p class="empty">${allBites.length?'Для этого режима пока нет замеров.':'Замеры ещё не загрузились.'}</p>`;
   } else if (!best) {
     body = `<p class="empty">${findTime === ANY ? "В замерах эта находка пока не попадалась." : `В замерах нет поимок в это время (${findTime.toLowerCase()}).`}</p>
       ${findTime !== ANY ? `<button type="button" class="btn btn-wide" data-anytime>Показать любое время</button>` : ""}`;
@@ -576,7 +599,7 @@ function overview() {
 
 function renderStart() {
   const el = document.getElementById("vStart");
-  if (!logs.length) { el.innerHTML = `<p class="empty">Замеры ещё не загрузились.</p>`; return; }
+  if (!logs.length) { el.innerHTML = `<p class="empty">${allBites.length?'Для этого режима пока нет замеров.':'Замеры ещё не загрузились.'}</p>`; return; }
   const eff = chumEffect();
   const big = eff.find(e => e.c === "Крупная");
   const rest = Math.max(...eff.filter(e => e.c !== "Крупная").map(e => e.rate));
@@ -632,7 +655,7 @@ function renderSet() {
   conditionPicks("setWeather", "w", WEATHERS, setWeather, weatherArt, "Погоду в замерах пока не записывали.", v => { setWeather = v; setHash(); });
 
   const el = document.getElementById("setResult");
-  if (!logs.length) { el.innerHTML = `<p class="empty">Замеры ещё не загрузились.</p>`; return; }
+  if (!logs.length) { el.innerHTML = `<p class="empty">${allBites.length?'Для этого режима пока нет замеров.':'Замеры ещё не загрузились.'}</p>`; return; }
 
   const pick = v => v === ANY ? "" : v;
   const hint = notesList(notesFor(pick(b), pick(c), pick(setWeather), pick(setSeason)));
@@ -716,7 +739,7 @@ function conditionCoverage() {
 
 function renderAuthor() {
   const el = document.getElementById("vAuthor");
-  if (!logs.length) { el.innerHTML = `<p class="empty">Замеры ещё не загрузились.</p>`; return; }
+  if (!logs.length) { el.innerHTML = `<p class="empty">${allBites.length?'Для этого режима пока нет замеров.':'Замеры ещё не загрузились.'}</p>`; return; }
 
   const tested = new Map(combos.map(g => [`${g.t}|${g.b}|${g.c}`, g.total]));
   const now = gameClock().time;
@@ -814,7 +837,7 @@ function clockCard() {
       <li class="r-${toneOf(x)}"><a href="${fishHref(x.name)}">${pic(x.name)}
         <span><b>${esc(x.name)}</b><small>${esc(s.b)}, ${esc(chumName(s.c).toLowerCase())}</small></span>
         <em>${pct(s.rate)}</em></a></li>`).join("")}</ul>`
-      : `<p class="empty">${logs.length?'Для этого времени мало замеров.':'Замеры ещё загружаются.'}</p>`}`;
+      : `<p class="empty">${logs.length?'Для этого времени мало замеров.':allBites.length?'Нет замеров для режима.':'Замеры ещё загружаются.'}</p>`}`;
 }
 
 function renderHome() {
@@ -823,7 +846,7 @@ function renderHome() {
   const sum = key => combos.reduce((n, g) => n + g[key], 0);
   const species = new Set(logs.map(r => norm(masterName(BY_NAME.get(norm(r.u))?.name||r.u)))).size;
   const group = (key, order) => order.map(v => [v, combos.reduce((n, g) => n + (g[key] === v ? g.total : 0), 0)]);
-  const value = n => total ? num(n) : "—";
+  const value = n => allBites.length ? num(n) : "—";
 
   el.innerHTML = `
     <div class="hero">
@@ -906,6 +929,7 @@ function route() {
 }
 
 function render() {
+  showBites();
   const r = route();
   document.getElementById("vHome").hidden = r.view !== "home";
   document.getElementById("vFind").hidden = r.view !== "find";
@@ -968,12 +992,46 @@ function csvRows(text, separator = ",") {
   if (quoted) throw Error("Выгрузка оборвалась внутри поля. Повтори загрузку.");
   return rows;
 }
+function biteFlag(x){
+ const v=norm(x??'');
+ return ['да','1','истина','true'].includes(v)?true:['нет','0','false','ложь'].includes(v)?false:null
+}
+function biteMatches(r,mode){
+ if(r.school===true||r.species)return false;
+ return mode==='pool'||(r.school===false&&r.bite===(mode==='boost'))
+}
+function bitePanel(data,mode,detail){
+ const list=['pool','regular','boost'], labels=['Все без косяков','Обычный клёв','Большой клёв'];
+ const sets=list.map(m=>data.filter(r=>biteMatches(r,m)));
+ const sch=data.filter(r=>r.school===true||r.species), both=sch.filter(r=>r.bite===true).length;
+ const unknown=sets[0].length-sets[1].length-sets[2].length;
+ const sample=sets[list.indexOf(mode)].length;
+ const cell=(rs,key)=>{
+  if(!rs.length)return '—';
+  const n=rs.filter(r=>BY_NAME.get(norm(r.u))?.rarity===key).length;
+  return (100*n/rs.length).toLocaleString('ru',{maximumFractionDigits:2})+'% · '+n
+ };
+ const cmp=detail?`<details class="biteDetails"><summary>Сравнить клёв и посмотреть косяки</summary>
+ <table style="width:100%;font-size:13px;text-align:left;margin:12px 0"><thead><tr><th>Поклёвки</th><th>Обычный</th><th>Большой</th></tr></thead>
+ <tbody><tr><td>Забросы</td><td>${sets[1].length}</td><td>${sets[2].length}</td></tr>
+ ${['Редкая','Эпическая','Легендарная'].map(k=>'<tr><td>'+k+'</td><td>'+cell(sets[1],k)+'</td><td>'+cell(sets[2],k)+'</td></tr>').join('')}</tbody></table>
+ <p>Доля и число поклёвок по всем снастям, включая срывы. Группы могут отличаться по наживке, погоде и времени. Это наблюдения, точный бонус игры неизвестен.</p>
+ <p>Всего забросов · ${data.length}. Без полной разметки вне известных косяков · ${unknown}. Они входят только в общий расчёт.</p>
+ <p>В косяках · ${sch.length}, из них с Большим клёвом · ${both}. Эти забросы исключены из подбора снастей.</p>
+ ${DB.map(d=>{const rs=sch.filter(r=>norm(r.species)===norm(d.name));if(!rs.length)return '';
+ return '<p>'+d.name+' · поклёвок этого вида '+rs.filter(r=>norm(r.u)===norm(d.name)).length+' из '+rs.length+'</p>'}).join('')}
+ </details>`:'';
+ return `<div class="biteBar"><label>Режим расчёта<select aria-label="Режим расчёта" onchange="pickBite(this.value)">${list.map((m,i)=>'<option value="'+m+'" '+(mode===m?'selected':'')+'>'+labels[i]+' · '+sets[i].length+'</option>').join('')}</select></label>
+ <small>${sample?(mode==='pool'?'Включены старые замеры. Косяки исключены.':'Только размеченные забросы без косяков.'):'Нет замеров для этого режима. Выбери «Все без косяков».'}</small>${cmp}</div>`
+}
+
 function parseRawText(raw) {
   const src = String(raw ?? "").trimStart();
   const first = src.split(/[\r\n]/, 1)[0];
   const delimiter = first.match(/^[^\t;,]*([\t;,])/)?.[1] || ",";
   const rows = csvRows(src,delimiter);
   const title=rows[0].map(norm), hasHeader=title[0]==="время";
+  const modeCols=['большой клев','косяк','вид косяка'].map(v=>title.indexOf(v));
   const seasonAt=hasHeader?title.indexOf("сезон"):7, weatherAt=hasHeader?title.indexOf("погода"):8;
   const known=(s, options, alias)=> !s ? "" : options[alias[norm(s)]] || "?"+s;
   const yes=s=>["true","истина","1"].includes(norm(s || ""));
@@ -983,7 +1041,8 @@ function parseRawText(raw) {
   for(const row of rows){
     const c=row.map(x=>x.trim()),t=times.get(norm(c[0]));
     if(!t||!c[1]||!c[3])continue;
-    out.push({t,b:baits.get(norm(c[1]))||c[1],c:chums.get(norm(c[2]))||c[2]||"Без",
+    const [bi,si,ki]=hasHeader?modeCols:c.length>=18?[15,16,17]:[9,10,11];
+    out.push({bite:biteFlag(c[bi]),school:biteFlag(c[si]),species:c[ki]||'',t,b:baits.get(norm(c[1]))||c[1],c:chums.get(norm(c[2]))||c[2]||"Без",
       u:BY_NAME.get(norm(c[3]))?.name||c[3],ch:yes(c[4]),sh:yes(c[6]),
       tokens:Number((c[5]||"").match(/токен\D*(\d+)/i)?.[1]||0),
       s:known(c[seasonAt],SEASONS,SEASON_ALIAS),w:known(c[weatherAt],WEATHERS,WEATHER_ALIAS)});
@@ -1012,9 +1071,10 @@ async function request(url){
 }
 
 function apply(data, note) {
-  logs = data;
+  allBites=data;
+  logs=data.filter(r=>biteMatches(r,biteMode));
   combos = indexOf(logs);
-  setStatus(`${num(logs.length)} ${plural(logs.length, "заброс", "заброса", "забросов")} в замерах${note}`);
+  setStatus(`${num(allBites.length)} ${plural(allBites.length, "заброс", "заброса", "забросов")} в замерах${note}`);
   render();
 }
 
@@ -1032,8 +1092,8 @@ async function load() {
   } catch (e) {
     if(run!==fetchId)return;
     console.warn("[замеры]",e.message);
-    setStatus(logs.length
-      ? `Не удалось обновить замеры, показываем сохранённые: ${num(logs.length)}.`
+    setStatus(allBites.length
+      ? `Не удалось обновить замеры, показываем сохранённые: ${num(allBites.length)}.`
       : "Не удалось загрузить замеры.",true);
   }
 }
