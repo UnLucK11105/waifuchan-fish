@@ -1013,3 +1013,175 @@ setInterval(() => {
   const card = document.getElementById("clock");
   if (card && route().view === "home" && !card.contains(document.activeElement)) card.innerHTML = clockCard();
 }, 30_000);
+
+/* Снег • Новый год 2026/27. Независим от каталога, изображений и загрузки замеров. */
+;(() => {
+  const header = document.querySelector('.top-in');
+  if (!header || document.getElementById('wf-snow-switch')) return;
+  const start = Date.UTC(2026, 11, 1), end = Date.UTC(2027, 0, 11);
+  const seasonNow = () => Date.now() + gameOffset() * 60000;
+  const key = 'wf_snow_2027';
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const canvas = document.createElement('canvas');
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  canvas.id = 'wf-snow';
+  canvas.setAttribute('aria-hidden', 'true');
+  const button = document.createElement('button');
+  button.id = 'wf-snow-switch';
+  button.type = 'button';
+  button.setAttribute('aria-label', 'Снег');
+  button.innerHTML = `<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6">
+    <g id="wf-frost-axis"><path d="M12 1.5v21M9 4l3 3 3-3M9 20l3-3 3 3"/></g>
+    <use href="#wf-frost-axis" transform="rotate(60 12 12)"/><use href="#wf-frost-axis" transform="rotate(120 12 12)"/>
+    <path class="wf-off" stroke-width="2.5" d="M3 3l18 18"/></svg><span>Снег</span>`;
+  const cap = encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 154 16" preserveAspectRatio="none">
+    <path fill="#82b4df" d="M1 12Q5 6 25 7Q40 -3 59 5Q75 1 86 7Q99 6 108 9Q121 5 136 9L153 10Q131 12 119 11L104 12Q99 16 95 12Q82 10 72 12Q64 17 60 12L37 12Q27 16 23 12Z"/>
+    <path fill="#c7e3fb" d="M1 11Q9 5 22 6Q35 -3 55 4Q75 1 85 6Q97 4 108 8Q123 3 137 8L153 10Q133 11 119 10Q107 12 96 10Q84 9 74 11L37 10Q28 14 24 10Z"/>
+    <path fill="#f4fcff" d="M4 10Q10 5 22 6Q35 -3 55 4Q75 1 85 6Q97 4 108 8Q124 3 137 8Q119 6 107 10Q94 6 85 8Q69 4 56 7Q39 2 23 8Z"/>
+    <ellipse cx="20" cy="7" rx="5" ry="2" fill="#fff"/></svg>`);
+  const style = document.createElement('style');
+  style.textContent = `
+    #wf-snow {position:fixed; left:0; top:0; width:100%; height:100%; pointer-events:none; z-index:4; user-select:none}
+    #wf-snow-switch {display:inline-flex; flex:none; align-items:center; justify-content:center;  min-width:42px; height:42px; border-radius:24px; padding:0 13px; border:1px solid var(--line-strong); font-size:13px; font-weight:600; color:var(--muted); background:var(--panel)}
+    #wf-snow-switch[aria-pressed="true"] {color:#c5eaff; border-color:#75ceff59; background:linear-gradient(125deg,#75ceff20,#978bff18)}
+    #wf-snow-switch[aria-pressed="true"] .wf-off {display:none}
+    #wf-snow-switch span {margin-left:7px}
+    #wf-snow-switch:hover {border-color:#97d6ff}
+    .wf-frost .hero .card,.wf-frost .r-newyear .tile:nth-child(3n+1) {position:relative}
+    .wf-frost .hero .card::before,.wf-frost .r-newyear .tile:nth-child(3n+1)::before {
+      content:""; position:absolute; top:-10px; left:15px; width:min(40%,154px); height:16px;
+      background:url("data:image/svg+xml,${cap}") center/100% 100% no-repeat; pointer-events:none;
+    }
+    .wf-frost .hero .clock::before {left:auto; right:21px; width:min(32%,112px); height:13px; top:-8px; transform:scaleX(-1)}
+    .wf-frost .r-newyear .tile:nth-child(3n+1)::before {width:64%; height:10px; top:-6px; left:7px}
+    @media (min-width:601px) {
+      .wf-season .top-in {gap:0}
+      #wf-snow-switch {margin-left:14px}
+      .wf-season .top-in .nav {margin-left:auto}
+    }
+    @media (max-width:1100px) {
+      .wf-season .top-in .brand {flex-direction:column; justify-content:center; align-items:flex-start; gap:0}
+    }
+    @media (min-width:601px) and (max-width:980px) {
+      #wf-snow-switch {margin-left:10px}
+      .wf-season .top-in .nav {gap:14px}
+      #wf-snow-switch {padding:0}
+      #wf-snow-switch span {display:none}
+    }
+    @media (min-width:601px) and (max-width:860px) {
+      .wf-season .top-in .nav img {display:none}
+    }
+    @media (min-width:601px) and (max-width:700px) {
+      .wf-season .top-in {padding-inline:12px}
+      .wf-season .top-in .nav {font-size:13px;gap:10px}
+      .wf-season .top-in .brand-name {font-size:16px}
+    }
+    @media (max-width:359px) {
+      #wf-snow-switch {padding:0}
+      #wf-snow-switch span {display:none}
+    }
+    @media print {#wf-snow,#wf-snow-switch {display:none!important}}
+  `;
+
+  // Векторная снежинка и короткий блик. Геометрия строится только один раз.
+  const crystal = new Path2D();
+  for (let j=0;j<6;j++) {
+    const a=j*Math.PI/3, x=Math.cos(a), y=Math.sin(a);
+    crystal.moveTo(0,0); crystal.lineTo(x,y);
+    for (const sign of [-1,1]) {
+      crystal.moveTo(x*.5,y*.5);
+      crystal.lineTo(x*.74-y*.24*sign,y*.74+x*.24*sign);
+    }
+  }
+  const glint = new Path2D('M0 -1 Q.07 -.1 .8 0 Q.07 .1 0 1 Q-.07 .1 -.8 0 Q-.07 -.1 0 -1Z');
+  const random = Math.random;
+  let preference=store.get(key), frame=0, alarm=0, last=0, tick=0, seconds=0;
+  let flakes=[], width=0, height=0, ratio=1;
+  function size() {
+    const w=canvas.clientWidth, h=canvas.clientHeight;
+    if (!w || !h) return;
+    const narrow=w<700;
+    const scale=Math.min(devicePixelRatio||1,narrow?1.5:2,Math.sqrt(3200000/(w*h)));
+    if (w===width && h===height && scale===ratio) return;
+    width=w; height=h; ratio=scale;
+    canvas.width=Math.round(w*scale); canvas.height=Math.round(h*scale);
+    const n=Math.min(narrow?44:136,Math.max(24,Math.round(w*h/(narrow?9100:11000))));
+    flakes.length=Math.min(flakes.length,n);
+    while(flakes.length<n){
+      const i=flakes.length, depth=random(), gold=i%29===16;
+      flakes.push({x:random(),y:random(),phase:random()*Math.PI*2,depth,
+        radius:gold?4.7+random()*1.6:i%9===2?3.2+depth*3: .65+depth*1.3,
+        gold,spin:random()*.65-.325, fall:13+depth*26, sway:6+depth*13});
+    }
+  }
+  function draw(t) {
+    frame=requestAnimationFrame(draw);
+    if (t-tick<1000/30-.35) return;
+    const dt=last?Math.min((t-last)/1000,.075):0;
+    tick = !tick || t-tick>80 ? t : tick+1000/30;
+    last=t; seconds+=dt;
+    ctx.resetTransform();
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    if (!width || !height) return;
+    const breeze=3+Math.sin(seconds*.29)*7;
+    for(const f of flakes){
+      f.y=(f.y+dt*f.fall/(height+24))%1;
+      f.x=(1+f.x+dt*breeze*(.65+f.depth)/(width+64))%1;
+      const x=f.x*(width+64)-32+f.sway*Math.sin(f.phase+seconds*.61);
+      const y=f.y*(height+24)-12;
+      const r=f.radius*ratio, sparkle=Math.pow(Math.max(0,Math.sin(seconds*1.18+f.phase)),16);
+      const c=f.gold?'#ffda83':'#d2edff';
+      ctx.globalAlpha=(.22+f.depth*.32+sparkle*.24)*(f.gold?1.1:1);
+      ctx.fillStyle=c;
+      if(f.radius<3){
+        ctx.setTransform(r,0,0,r,x*ratio,y*ratio);
+        ctx.beginPath();ctx.arc(0,0,1,0,Math.PI*2);ctx.fill();
+      }else{
+        const a=f.phase+seconds*f.spin, u=r*Math.cos(a), v=r*Math.sin(a);
+        ctx.setTransform(u,v,-v,u,x*ratio,y*ratio);
+        ctx.strokeStyle=c;ctx.lineWidth=.18;ctx.lineCap='round';ctx.stroke(crystal);
+        if(sparkle>.08){ctx.globalAlpha=.68*sparkle;ctx.fill(glint)}
+      }
+    }
+  }
+  function stop(){
+    cancelAnimationFrame(frame); frame=last=tick=0;
+  }
+  function sync(){
+    clearTimeout(alarm);
+    const now=seasonNow(), active=now>=start && now<end;
+    const on=active && (preference===null ? !motion.matches : preference==='1');
+    document.body.classList.toggle('wf-season',active);
+    document.body.classList.toggle('wf-frost',on);
+    if(!active){
+      stop(); canvas.remove(); button.remove(); style.remove(); flakes=[];
+      width=height=canvas.width=canvas.height=0;
+      return;
+    }
+    alarm=setTimeout(sync,Math.min(end-now,3600000));
+    if(!button.isConnected){document.head.append(style);header.append(button)}
+    button.setAttribute('aria-pressed',String(on));
+    button.title=on?'Выключить снег':'Включить снег';
+    if(!on || document.hidden){
+      stop();
+      if(!on){canvas.remove();width=height=canvas.width=canvas.height=0}
+      return;
+    }
+    if(!canvas.isConnected)document.body.append(canvas);
+    size();
+    if(!frame)frame=requestAnimationFrame(draw);
+  }
+  button.addEventListener('click',()=>{
+    preference=button.getAttribute('aria-pressed')==='true'?'0':'1';
+    store.set(key,preference); sync();
+  });
+  window.addEventListener('resize',()=>{if(canvas.isConnected)size()});
+  window.addEventListener('storage',e=>{if(e.key===key){preference=e.newValue;sync()}});
+  document.addEventListener('change',e=>{if(e.target.matches('[data-zone]'))sync()});
+  motion.addEventListener('change',sync);
+  document.addEventListener('visibilitychange',sync);
+  window.addEventListener('pagehide',stop);
+  window.addEventListener('pageshow',sync);
+  sync();
+})();
